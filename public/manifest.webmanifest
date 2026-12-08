@@ -1,0 +1,19 @@
+{
+  "name": "Milliy A+ Russian",
+  "short_name": "A+ Russian",
+  "description": "Подготовка к национальному сертификату по предмету «Русский язык и литература» (Узбекистан). Независимый продукт, не официальный сервис.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6f2",
+  "theme_color": "#8a1e34",
+  "lang": "ru",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

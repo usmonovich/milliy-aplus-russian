@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens (Milliy A+ Russian): deep carmine brand, emerald success, restrained gold, soft neutrals. */
+:root {
+  --ink: 17 24 39;
+  --ink-soft: 75 85 99;
+  --surface: 255 255 255;
+  --surface-2: 244 246 250;
+  --line: 226 231 239;
+  --brand: 138 30 52;
+  --brand-soft: 250 233 236;
+  --emerald: 5 150 105;
+  --emerald-soft: 220 245 236;
+  --gold: 202 138 4;
+  --danger: 200 50 50;
+  --danger-soft: 253 232 232;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ink: 236 240 247; --ink-soft: 160 170 190; --surface: 22 28 42; --surface-2: 13 17 28; --line: 44 54 74;
+    --brand: 244 140 158; --brand-soft: 70 28 38; --emerald: 52 211 153; --emerald-soft: 16 52 44;
+    --gold: 234 179 8; --danger: 248 113 113; --danger-soft: 64 26 30; color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --ink: 236 240 247; --ink-soft: 160 170 190; --surface: 22 28 42; --surface-2: 13 17 28; --line: 44 54 74;
+  --brand: 244 140 158; --brand-soft: 70 28 38; --emerald: 52 211 153; --emerald-soft: 16 52 44;
+  --gold: 234 179 8; --danger: 248 113 113; --danger-soft: 64 26 30; color-scheme: dark;
+}
+
+html { font-size: 17px; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+body {
+  @apply bg-surface-2 text-ink antialiased;
+  margin: 0; min-height: 100dvh; overflow-x: hidden; line-height: 1.5;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#root { min-height: 100dvh; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid rgb(var(--brand) / 0.55); outline-offset: 2px; border-radius: 10px; }
+
+.pt-safe { padding-top: env(safe-area-inset-top); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pb-nav { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { .pb-nav { padding-bottom: 2rem; } }
+
+.fade-in { animation: screen-in .32s cubic-bezier(.2,.8,.2,1) both; }
+.pop { animation: pop .4s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+/* celebrations, logo, roadmap */
+.confetti { position: absolute; top: -12px; border-radius: 2px; animation: confetti-fall linear both; }
+@keyframes confetti-fall { to { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+.star-pop { animation: star-pop .5s cubic-bezier(.2,.9,.3,1.5) both; }
+@keyframes star-pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.logo-anim .logo-ring { animation: ring-draw 1s cubic-bezier(.6,0,.2,1) both; }
+.logo-anim .logo-dot { animation: pop .45s .75s cubic-bezier(.2,.9,.3,1.6) both; }
+@keyframes ring-draw { from { stroke-dashoffset: 110; } to { stroke-dashoffset: 0; } }
+.pulse-ring { animation: pulse-ring 1.8s ease-out infinite; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(var(--emerald) / .45); } 80%, 100% { box-shadow: 0 0 0 14px rgb(var(--emerald) / 0); } }
+.grow-x { animation: grow-x .7s cubic-bezier(.2,.8,.2,1) both; transform-origin: left; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.react-in { animation: react-in .35s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes react-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+
+@media (prefers-reduced-motion: reduce) { .fade-in, .pop, .confetti, .star-pop, .logo-anim *, .pulse-ring, .grow-x, .react-in { animation: none !important; } * { transition: none !important; } }
+.reduce-motion .fade-in, .reduce-motion .pop, .reduce-motion .confetti, .reduce-motion .star-pop, .reduce-motion .logo-anim *, .reduce-motion .pulse-ring, .reduce-motion .grow-x, .reduce-motion .react-in { animation: none !important; }
+.reduce-motion .confetti { display: none; }
+.reduce-motion * { transition: none !important; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Sticky action bar above the mobile tab bar, with an opaque backdrop. */
+.action-bar {
+  position: sticky; z-index: 10;
+  bottom: calc(4rem + env(safe-area-inset-bottom));
+  margin: 0.75rem -1rem 0; padding: 0.75rem 1rem;
+  background: linear-gradient(to top, rgb(var(--surface-2)) 75%, rgb(var(--surface-2) / 0));
+}
+@media (min-width: 768px) { .action-bar { bottom: 0; } }
+
+/* iPhone: Safari zooms into inputs with font-size below 16px; keep inputs >= 16px. */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea { font-size: max(16px, 1rem) !important; }
+}
+/* While the on-screen keyboard is open, hide the tab bar so it does not float above the keyboard. */
+.kb-open .hide-on-kb { display: none; }
+.kb-open .action-bar { bottom: 0; }
+
+/* Reading typography: a serif with full Cyrillic coverage available on every platform. */
+.font-serif-ru { font-family: 'PT Serif', 'Noto Serif', Georgia, 'Times New Roman', serif; }
+.prose-ru p { margin: 0 0 .8em; }
+.prose-ru p:last-child { margin-bottom: 0; }
+.reader-sepia { background: #f6efe1; color: #3b2f22; }
+.reader-dark { background: #121212; color: #e6e1d8; }
+.reader-light { background: #ffffff; color: #1b1b1b; }
+mark.hl { background: rgb(var(--gold) / .28); color: inherit; border-radius: 3px; padding: 0 .1em; }
+.stress { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; color: rgb(var(--brand)); font-weight: 700; }
+textarea.essay { line-height: 1.75; }
+
+/* Grid items must be allowed to shrink below their content (truncated text otherwise widens the track). */
+.grid > * { min-width: 0; }

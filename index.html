@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#8a1e34" />
+    <meta name="description" content="Milliy A+ Russian — подготовка к национальному сертификату по русскому языку и литературе (Узбекистан). Независимый учебный продукт, не официальный сервис." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="A+ Russian" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Milliy A+ Russian</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Launch screen shown until the app has loaded its local data (replaced by React). -->
+      <div id="splash" aria-hidden="true">
+        <svg width="84" height="84" viewBox="0 0 64 64"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3263f"/><stop offset="1" stop-color="#6e1628"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#sg)"/><circle class="r" cx="32" cy="32" r="17.5" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="110"/><text x="32" y="39.5" text-anchor="middle" font-family="Georgia, serif" font-size="21" font-weight="700" fill="#fff">Я</text><circle class="d" cx="46.5" cy="17.5" r="4.6" fill="#eab308"/></svg>
+        <div class="w">Milliy <b>A+</b> Russian</div>
+      </div>
+    <style>
+      #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #faf6f2; font: 600 20px/1.2 system-ui, -apple-system, sans-serif; color: #111827; z-index: 100; transition: opacity .35s ease; }
+      #splash b { color: #059669; }
+      #splash .r { animation: sr 1s cubic-bezier(.6,0,.2,1) both; }
+      #splash .d { transform-origin: 46.5px 17.5px; animation: sd .45s .75s cubic-bezier(.2,.9,.3,1.6) both; }
+      #splash .w { animation: sw .5s .3s ease both; }
+      @keyframes sr { from { stroke-dashoffset: 110; } to { stroke-dashoffset: 0; } }
+      @keyframes sd { from { transform: scale(0); } to { transform: none; } }
+      @keyframes sw { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @media (prefers-color-scheme: dark) { #splash { background: #0d111c; color: #ecf0f7; } #splash b { color: #34d399; } }
+      @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; } }
+    </style>
+    <noscript>Для работы Milliy A+ Russian нужен JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
