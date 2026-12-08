@@ -239,7 +239,7 @@ export default [
       'Погибла в 1941 году в Елабуге.',
     ],
     themes: ['любовь и разлука', 'поэт и мир', 'Москва', 'верность и долг'],
-    works: ['w-tsvetaeva-lebediniy-stan', 'w-tsvetaeva-razluka', 'w-tsvetaeva-poema-gory', 'w-tsvetaeva-krysolov', 'w-tsvetaeva-lestnitsa'],
+    works: ['w-tsvetaeva-vecherniy-albom', 'w-tsvetaeva-lebediniy-stan', 'w-tsvetaeva-razluka', 'w-tsvetaeva-poema-gory', 'w-tsvetaeva-krysolov', 'w-tsvetaeva-lestnitsa'],
     sourceIds: S,
   },
   {
@@ -251,7 +251,7 @@ export default [
       'Автор поэмы «Двенадцать» (1918).',
     ],
     themes: ['Прекрасная Дама', 'Россия', 'страшный мир', 'революция'],
-    works: ['w-blok-o-vesna', 'w-blok-o-doblestyah', 'w-blok-prekrasnaya-dama'],
+    works: ['w-blok-neznakomka', 'w-blok-dvenadtsat', 'w-blok-o-vesna', 'w-blok-o-doblestyah', 'w-blok-prekrasnaya-dama'],
     sourceIds: S,
   },
   {
@@ -278,7 +278,7 @@ export default [
       'Поэма «Реквием» создавалась в 1930-е годы; в СССР полностью опубликована только в 1987 году.',
     ],
     themes: ['любовь', 'родина и судьба народа', 'память', 'поэт и время'],
-    works: ['w-akhmatova-ne-s-temi', 'w-akhmatova-mne-golos', 'w-akhmatova-rekviem', 'w-akhmatova-tashkent'],
+    works: ['w-akhmatova-vecher', 'w-akhmatova-ne-s-temi', 'w-akhmatova-mne-golos', 'w-akhmatova-rekviem', 'w-akhmatova-tashkent'],
     sourceIds: S,
   },
   {
@@ -318,7 +318,7 @@ export default [
       'Умер в 1925 году в Ленинграде.',
     ],
     themes: ['родина и деревенская Русь', 'природа', 'любовь', 'уходящая молодость'],
-    works: ['w-esenin-bereza', 'w-esenin-nizkiy-dom', 'w-esenin-shagane', 'w-esenin-chernyy-chelovek', 'w-esenin-porosha', 'w-esenin-cheremuha', 'w-esenin-pismo-materi'],
+    works: ['w-esenin-anna-snegina', 'w-esenin-radunitsa', 'w-esenin-bereza', 'w-esenin-nizkiy-dom', 'w-esenin-shagane', 'w-esenin-chernyy-chelovek', 'w-esenin-porosha', 'w-esenin-cheremuha', 'w-esenin-pismo-materi'],
     sourceIds: S,
   },
   {
@@ -421,27 +421,27 @@ export default [
   {
     id: 'au-nekrasov-v', name: 'Некрасов Виктор Платонович', short: 'В. П. Некрасов', years: '1911–1987', spec: '2.2', overview: true,
     facts: ['Участник Сталинградской битвы.', 'Автор повести «В окопах Сталинграда» (1946).', 'С 1974 года жил в эмиграции.'],
-    themes: ['правда о войне'], works: [], sourceIds: S,
+    themes: ['правда о войне'], works: ['w-nekrasov-v-v-okopah'], sourceIds: S,
   },
   {
     id: 'au-simonov', name: 'Симонов Константин Михайлович', short: 'К. М. Симонов', years: '1915–1979', spec: '2.2', overview: true,
     facts: ['Военный корреспондент в годы Великой Отечественной войны.', 'Автор стихотворения «Жди меня» и трилогии «Живые и мёртвые».'],
-    themes: ['война', 'верность'], works: [], sourceIds: S,
+    themes: ['война', 'верность'], works: ['w-simonov-zhdi-menya', 'w-simonov-zhivye-i-mertvye'], sourceIds: S,
   },
   {
     id: 'au-bondarev', name: 'Бондарев Юрий Васильевич', short: 'Ю. В. Бондарев', years: '1924–2020', spec: '2.2', overview: true,
     facts: ['Фронтовик-артиллерист.', 'Автор романа «Горячий снег».'],
-    themes: ['война', 'нравственный выбор'], works: [], sourceIds: S,
+    themes: ['война', 'нравственный выбор'], works: ['w-bondarev-goryachiy-sneg'], sourceIds: S,
   },
   {
     id: 'au-vasilyev', name: 'Васильев Борис Львович', short: 'Б. Л. Васильев', years: '1924–2013', spec: '2.2', overview: true,
     facts: ['Участник Великой Отечественной войны.', 'Автор повести «А зори здесь тихие…» и романа «В списках не значился».'],
-    themes: ['война', 'подвиг'], works: [], sourceIds: S,
+    themes: ['война', 'подвиг'], works: ['w-vasilyev-v-spiskah', 'w-vasilyev-zori'], sourceIds: S,
   },
   {
     id: 'au-astafyev', name: 'Астафьев Виктор Петрович', short: 'В. П. Астафьев', years: '1924–2001', spec: '2.2', overview: true,
     facts: ['Фронтовик.', 'Автор повествования в рассказах «Царь-рыба» и романа «Прокляты и убиты».'],
-    themes: ['человек и природа', 'война', 'деревня'], works: [], sourceIds: S,
+    themes: ['человек и природа', 'война', 'деревня'], works: ['w-astafyev-proklyaty-i-ubity'], sourceIds: S,
   },
   {
     id: 'au-solzhenitsyn', name: 'Солженицын Александр Исаевич', short: 'А. И. Солженицын', years: '1918–2008', spec: '2.2', overview: true,
@@ -451,7 +451,7 @@ export default [
       'Лауреат Нобелевской премии по литературе (1970).',
       'Автор книги «Архипелаг ГУЛАГ»; в 1974 году выслан из СССР, в 1994 году вернулся в Россию.',
     ],
-    themes: ['человек и тоталитарное государство', 'праведничество'], works: [], sourceIds: S,
+    themes: ['человек и тоталитарное государство', 'праведничество'], works: ['w-solzhenitsyn-matrenin-dvor', 'w-solzhenitsyn-odin-den'], sourceIds: S,
   },
   {
     id: 'au-sholokhov', name: 'Шолохов Михаил Александрович', short: 'М. А. Шолохов', years: '1905–1984', spec: '2.2',
@@ -462,7 +462,7 @@ export default [
       'Лауреат Нобелевской премии по литературе (1965) за роман «Тихий Дон».',
     ],
     themes: ['судьба казачества', 'человек в гражданской и Великой Отечественной войнах', 'стойкость'],
-    works: ['w-sholokhov-tihiy-don', 'w-sholokhov-nahalenok', 'w-sholokhov-pastuh', 'w-sholokhov-sudba'],
+    works: ['w-sholokhov-podnyataya-tselina', 'w-sholokhov-donskie-rasskazy', 'w-sholokhov-tihiy-don', 'w-sholokhov-nahalenok', 'w-sholokhov-pastuh', 'w-sholokhov-sudba'],
     sourceIds: S,
   },
   {
@@ -503,7 +503,7 @@ export default [
       'Главный редактор журнала «Новый мир».',
     ],
     themes: ['народ на войне', 'память', 'судьба крестьянства'],
-    works: ['w-tvardovsky-terkin', 'w-tvardovsky-za-dalyu'],
+    works: ['w-tvardovsky-strana-muraviya', 'w-tvardovsky-terkin', 'w-tvardovsky-za-dalyu'],
     sourceIds: S,
   },
   {
