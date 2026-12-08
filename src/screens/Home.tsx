@@ -34,7 +34,7 @@ export function Home() {
           <Ring value={rd.value} label={t('readiness')} />
           <div className="min-w-0">
             <p className="font-semibold">{t('readiness')}</p>
-            <p className="text-sm text-ink-soft">{t('coverage', { n: rd.coverage })} · {t('stage', { s: internalStage(rd.value, rd.coverage) === 'F' ? 'Основа' : internalStage(rd.value, rd.coverage) })}</p>
+            <p className="text-sm text-ink-soft">{t('coverage', { n: rd.coverage })} · {t('stage', { s: internalStage(rd.value, rd.coverage) === 'F' ? t('profStageBase') : internalStage(rd.value, rd.coverage) })}</p>
             <p className="mt-1.5 flex gap-1.5 text-xs text-ink-soft"><Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />{t('readinessNote')}</p>
           </div>
         </div>

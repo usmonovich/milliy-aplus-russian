@@ -43,7 +43,7 @@ function Catalogue() {
       <div className="my-3 flex gap-2 overflow-x-auto no-scrollbar">
         <Chip active={tab === 'authors'} onClick={() => setTab('authors')}>{t('authors')} ({AUTHORS.length})</Chip>
         <Chip active={tab === 'works'} onClick={() => setTab('works')}>{t('works')} ({WORKS.length})</Chip>
-        <Chip active={tab === 'texts'} onClick={() => setTab('texts')}>Тексты ({LIBRARY.length})</Chip>
+        <Chip active={tab === 'texts'} onClick={() => setTab('texts')}>{t('libTexts', { n: LIBRARY.length })}</Chip>
       </div>
       {tab === 'authors' && (authors.length ? groups.map((g) => {
         const list = authors.filter((x) => x.spec === g);
@@ -77,7 +77,7 @@ function Catalogue() {
           {texts.map((x) => (
             <Card key={x.id} onClick={() => navigate(`read/${x.id}`)}>
               <p className="font-semibold">«{x.title}»</p>
-              <p className="text-sm text-ink-soft">{AUTHOR_BY_ID[x.authorId]?.short}{x.year ? ` · ${x.year}` : ''}{reading[x.id]?.done ? ' · прочитано' : reading[x.id] ? ' · начато' : ''}</p>
+              <p className="text-sm text-ink-soft">{AUTHOR_BY_ID[x.authorId]?.short}{x.year ? ` · ${x.year}` : ''}{reading[x.id]?.done ? ' · ' + t('libDone') : reading[x.id] ? ' · ' + t('libStarted') : ''}</p>
             </Card>
           ))}
         </div>
@@ -94,9 +94,9 @@ function AuthorView({ id }: { id: string }) {
       <p className="text-xl font-semibold">{a.name}</p>
       <p className="text-ink-soft">{a.years}{a.movement ? ` · ${a.movement}` : ''}</p>
       <div className="mt-2 flex flex-wrap gap-2"><Badge>{SPEC_CODES[a.spec]}</Badge>{a.overview && <Badge tone="neutral">{t('overview')}</Badge>}</div>
-      <SectionTitle>Основные факты</SectionTitle>
+      <SectionTitle>{t('libFacts')}</SectionTitle>
       <ul className="list-disc space-y-1.5 pl-5">{a.facts.map((f, i) => <li key={i}>{f}</li>)}</ul>
-      {a.themes.length > 0 && <><SectionTitle>Темы творчества</SectionTitle><div className="flex flex-wrap gap-2">{a.themes.map((x) => <Badge key={x} tone="neutral">{x}</Badge>)}</div></>}
+      {a.themes.length > 0 && <><SectionTitle>{t('libAuthorThemes')}</SectionTitle><div className="flex flex-wrap gap-2">{a.themes.map((x) => <Badge key={x} tone="neutral">{x}</Badge>)}</div></>}
       <SectionTitle>{t('works')}</SectionTitle>
       <div className="grid gap-2">
         {a.works.map((wid) => { const w = WORK_BY_ID[wid]; return w ? <Card key={wid} onClick={() => navigate(`work/${wid}`)}><p className="font-medium">«{w.title}»</p><p className="text-sm text-ink-soft">{w.genre}{w.year ? ` · ${w.year}` : ''}</p></Card> : null; })}
@@ -118,14 +118,14 @@ function WorkView({ id }: { id: string }) {
       <div className="mt-2 flex flex-wrap gap-2">{w.mustRead && <Badge tone="gold">{t('mustRead')}</Badge>}<Badge>{SPEC_CODES[w.spec]}</Badge></div>
       {lib && <Button className="mt-3" full onClick={() => navigate(`read/${lib.id}`)}>{t('readNow')}</Button>}
       {w.readUrl && <a href={w.readUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-[2.75rem] items-center font-semibold text-brand underline">{t('externalRead')}</a>}
-      {w.summary && <><SectionTitle>Содержание (кратко)</SectionTitle><p className="leading-relaxed">{w.summary}</p><p className="mt-1 text-xs text-ink-soft">Краткое изложение не заменяет чтения произведения.</p></>}
+      {w.summary && <><SectionTitle>{t('libSummary')}</SectionTitle><p className="leading-relaxed">{w.summary}</p><p className="mt-1 text-xs text-ink-soft">{t('libSummaryNote')}</p></>}
       {w.characters?.length ? (
-        <><SectionTitle>Персонажи</SectionTitle>
+        <><SectionTitle>{t('libCharacters')}</SectionTitle>
           <div className="overflow-x-auto rounded-xl border border-line"><table className="w-full text-sm"><tbody>{w.characters.map((c) => <tr key={c.name} className="border-b border-line bg-surface last:border-0"><th scope="row" className="px-3 py-2 text-left align-top font-semibold">{c.name}</th><td className="px-3 py-2">{c.role}</td></tr>)}</tbody></table></div></>
       ) : null}
-      {w.themes?.length ? <><SectionTitle>Темы</SectionTitle><ul className="list-disc space-y-1 pl-5">{w.themes.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
-      {w.problems?.length ? <><SectionTitle>Проблемы</SectionTitle><ul className="list-disc space-y-1 pl-5">{w.problems.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
-      {lessons.length > 0 && <><SectionTitle>Уроки</SectionTitle><div className="grid gap-2">{lessons.map((l) => <Card key={l.id} onClick={() => navigate(`lesson/${l.id}`)}><p className="font-medium">{l.title}</p></Card>)}</div></>}
+      {w.themes?.length ? <><SectionTitle>{t('libThemes')}</SectionTitle><ul className="list-disc space-y-1 pl-5">{w.themes.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
+      {w.problems?.length ? <><SectionTitle>{t('libProblems')}</SectionTitle><ul className="list-disc space-y-1 pl-5">{w.problems.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
+      {lessons.length > 0 && <><SectionTitle>{t('libLessons')}</SectionTitle><div className="grid gap-2">{lessons.map((l) => <Card key={l.id} onClick={() => navigate(`lesson/${l.id}`)}><p className="font-medium">{l.title}</p></Card>)}</div></>}
       <Sources ids={w.sourceIds} />
     </Screen>
   );
@@ -179,7 +179,7 @@ function Reader({ id }: { id: string }) {
   }, [text, q]);
 
   if (text === undefined) return <div className="p-8 text-center text-ink-soft">…</div>;
-  if (text === null) return <Screen title="" back="library"><Empty>Текст не найден.</Empty></Screen>;
+  if (text === null) return <Screen title="" back="library"><Empty>{t('libNotFound')}</Empty></Screen>;
   const sec = text.body[Math.min(section, text.body.length - 1)];
   const author = AUTHOR_BY_ID[text.authorId];
   const words = text.body.reduce((n, s) => n + s.text.split(/\s+/).length, 0);
@@ -201,13 +201,13 @@ function Reader({ id }: { id: string }) {
               <label className="flex items-center gap-3">{t('fontSize')}<input type="range" min={15} max={28} value={cfg.size} onChange={(e) => setCfg({ size: Number(e.target.value) })} className="flex-1" /></label>
               <label className="flex items-center gap-3">{t('lineHeight')}<input type="range" min={1.3} max={2.2} step={0.1} value={cfg.leading} onChange={(e) => setCfg({ leading: Number(e.target.value) })} className="flex-1" /></label>
               <label className="flex items-center gap-2"><input type="checkbox" checked={cfg.serif} onChange={(e) => setCfg({ serif: e.target.checked })} className="h-5 w-5" />{t('serif')}</label>
-              <div className="flex flex-wrap gap-2">{(['auto', 'light', 'sepia', 'dark'] as const).map((th) => <Chip key={th} active={cfg.theme === th} onClick={() => setCfg({ theme: th })}>{{ auto: 'Как приложение', light: 'Белая', sepia: 'Сепия', dark: 'Ночная' }[th]}</Chip>)}</div>
-              <Button variant="secondary" onClick={() => setPanel('notes')}>{t('notes')} и {t('bookmarks').toLowerCase()}</Button>
+              <div className="flex flex-wrap gap-2">{(['auto', 'light', 'sepia', 'dark'] as const).map((th) => <Chip key={th} active={cfg.theme === th} onClick={() => setCfg({ theme: th })}>{t(`readerTheme_${th}` as const)}</Chip>)}</div>
+              <Button variant="secondary" onClick={() => setPanel('notes')}>{t('notesAndBookmarks')}</Button>
             </div>
           )}
           {panel === 'search' && (
             <div className="mx-auto max-w-2xl px-4 pb-4">
-              <input type="search" lang="ru" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Слово или фраза" aria-label="Поиск по тексту" className="min-h-[3rem] w-full rounded-xl border-2 border-line bg-surface px-3 text-ink" />
+              <input type="search" lang="ru" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('readerSearchPh')} aria-label={t('readerSearch')} className="min-h-[3rem] w-full rounded-xl border-2 border-line bg-surface px-3 text-ink" />
               <ul className="mt-2 max-h-60 overflow-y-auto text-sm">
                 {hits.map((h, k) => <li key={k}><button type="button" className="w-full py-2 text-left" onClick={() => { patch({ section: h.i, scroll: 0 }); setPanel('none'); }}>{text.body[h.i].title ? `${text.body[h.i].title}: ` : ''}{h.line}</button></li>)}
                 {q.length >= 2 && hits.length === 0 && <li className="py-2 opacity-70">{t('nothingFound')}</li>}
@@ -217,7 +217,7 @@ function Reader({ id }: { id: string }) {
           {panel === 'notes' && (
             <div className="mx-auto grid max-w-2xl gap-2 px-4 pb-4 text-sm">
               <p className="font-semibold">{t('bookmarks')}</p>
-              {(rs?.bookmarks ?? []).length === 0 && <p className="opacity-70">Нажмите значок закладки, чтобы запомнить место.</p>}
+              {(rs?.bookmarks ?? []).length === 0 && <p className="opacity-70">{t('bookmarksEmpty')}</p>}
               {(rs?.bookmarks ?? []).map((b, k) => (
                 <div key={b.at} className="flex items-center gap-2">
                   <button type="button" className="min-h-[2.75rem] flex-1 text-left underline" onClick={() => { patch({ section: b.section, scroll: b.scroll }); setPanel('none'); setTimeout(() => window.scrollTo(0, b.scroll), 50); }}>{b.label} · {new Date(b.at).toLocaleDateString('ru-RU')}</button>
@@ -229,12 +229,12 @@ function Reader({ id }: { id: string }) {
           )}
         </header>
       )}
-      {focus && <button type="button" aria-label="Выйти из режима чтения" onClick={() => setFocus(false)} className="fixed right-3 top-3 z-30 grid h-11 w-11 place-items-center rounded-full bg-black/10 pt-safe"><Minimize2 size={20} /></button>}
+      {focus && <button type="button" aria-label={t('exitFocus')} onClick={() => setFocus(false)} className="fixed right-3 top-3 z-30 grid h-11 w-11 place-items-center rounded-full bg-black/10 pt-safe"><Minimize2 size={20} /></button>}
       <div ref={box} className="mx-auto max-w-2xl px-5 py-6 pb-24">
-        <p className="text-sm opacity-70">{author?.name}{text.year ? ` · ${text.year}` : ''} · ~{Math.max(1, Math.round(words / 180))} мин чтения</p>
+        <p className="text-sm opacity-70">{author?.name}{text.year ? ` · ${text.year}` : ''} · {t('readMinutes', { n: Math.max(1, Math.round(words / 180)) })}</p>
         {text.body.length > 1 && (
-          <select aria-label="Глава" value={section} onChange={(e) => { patch({ section: Number(e.target.value), scroll: 0 }); window.scrollTo(0, 0); }} className="mt-3 min-h-[3rem] w-full rounded-xl border-2 border-line bg-surface px-3 text-ink">
-            {text.body.map((s, i) => <option key={i} value={i}>{s.title ?? `Часть ${i + 1}`}</option>)}
+          <select aria-label={t('chapter')} value={section} onChange={(e) => { patch({ section: Number(e.target.value), scroll: 0 }); window.scrollTo(0, 0); }} className="mt-3 min-h-[3rem] w-full rounded-xl border-2 border-line bg-surface px-3 text-ink">
+            {text.body.map((s, i) => <option key={i} value={i}>{s.title ?? t('partN', { n: i + 1 })}</option>)}
           </select>
         )}
         {sec.title && <h2 className="mt-6 text-xl font-semibold">{sec.title}</h2>}
@@ -243,7 +243,7 @@ function Reader({ id }: { id: string }) {
           {section > 0 && <Button variant="secondary" onClick={() => { patch({ section: section - 1, scroll: 0 }); window.scrollTo(0, 0); }}>{t('prev')}</Button>}
           {section < text.body.length - 1
             ? <Button full onClick={() => { patch({ section: section + 1, scroll: 0 }); window.scrollTo(0, 0); }}>{t('next')}</Button>
-            : <Button full variant="emerald" onClick={() => { patch({ done: true }); navigate('library'); }}>Прочитано</Button>}
+            : <Button full variant="emerald" onClick={() => { patch({ done: true }); navigate('library'); }}>{t('markRead')}</Button>}
         </div>
         <p className="mt-8 text-xs opacity-70">{t('textSource')}: <a className="underline" href={text.source} target="_blank" rel="noopener noreferrer">{text.source}</a>. {text.rights}</p>
       </div>

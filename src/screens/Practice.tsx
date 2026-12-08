@@ -24,7 +24,7 @@ export function PracticeHome() {
         <Card onClick={() => navigate('diagnostic')}><Stethoscope className="text-brand" aria-hidden="true" /><p className="mt-2 font-semibold">{t('diagnostic')}</p></Card>
         <Card onClick={() => navigate('cards')}><Layers className="text-brand" aria-hidden="true" /><p className="mt-2 font-semibold">{t('flashcards')}</p></Card>
         <Card onClick={() => navigate('lab')}><FlaskConical className="text-brand" aria-hidden="true" /><p className="mt-2 font-semibold">{t('lab')}</p></Card>
-        <Card onClick={() => navigate('essay')} className="col-span-2"><PenLine className="text-brand" aria-hidden="true" /><p className="mt-2 font-semibold">{t('essayStudio')}</p><p className="text-sm text-ink-soft">Задание 45: темы, черновики, критерии, образцы</p></Card>
+        <Card onClick={() => navigate('essay')} className="col-span-2"><PenLine className="text-brand" aria-hidden="true" /><p className="mt-2 font-semibold">{t('essayStudio')}</p><p className="text-sm text-ink-soft">{t('practiceEssayHint')}</p></Card>
       </div>
 
       <SectionTitle>{t('bySection')}</SectionTitle>
@@ -35,7 +35,7 @@ export function PracticeHome() {
           return (
             <Card key={code} onClick={n ? () => navigate(`train/spec/${code}`) : undefined}>
               <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0"><p className="font-medium">{SPEC_CODES[code]}</p><p className="text-sm text-ink-soft">{n} {plural(n, ['вопрос', 'вопроса', 'вопросов'])}</p></div>
+                <div className="min-w-0"><p className="font-medium">{SPEC_CODES[code]}</p><p className="text-sm text-ink-soft">{n} {plural(n, [t('q1'), t('q2'), t('q5')])}</p></div>
                 {st?.attempts ? <Badge tone={st.ewma >= 0.8 ? 'emerald' : st.ewma >= 0.5 ? 'gold' : 'danger'}>{Math.round(st.ewma * 100)}%</Badge> : <Badge tone="neutral">—</Badge>}
               </div>
             </Card>
@@ -48,7 +48,7 @@ export function PracticeHome() {
         <div className="grid gap-2">
           {READING.map((r) => (
             <Card key={r.id} onClick={() => navigate(`reading/${r.id}`)}>
-              <div className="flex items-center gap-3"><BookMarked className="shrink-0 text-brand" aria-hidden="true" /><div className="min-w-0"><p className="font-medium">{r.title}</p><p className="text-sm text-ink-soft">{r.kind === 'info' ? 'Информационный текст' : r.kind === 'prose' ? 'Художественная проза' : 'Стихотворение'} · 5 вопросов</p></div></div>
+              <div className="flex items-center gap-3"><BookMarked className="shrink-0 text-brand" aria-hidden="true" /><div className="min-w-0"><p className="font-medium">{r.title}</p><p className="text-sm text-ink-soft">{t(r.kind === 'info' ? 'kindInfo' : r.kind === 'prose' ? 'kindProse' : 'kindPoetry')} · {r.questions.length} {plural(r.questions.length, [t('q1'), t('q2'), t('q5')])}</p></div></div>
             </Card>
           ))}
         </div>
@@ -102,12 +102,12 @@ export function MistakesScreen() {
     <Screen title={t('mistakesReview')} back="practice">
       {qs.length === 0 ? <Empty>{t('noMistakes')}</Empty> : (
         <>
-          <p className="mb-3 text-ink-soft">Ошибка считается исправленной после нескольких верных ответов с интервалами (повторение по расписанию).</p>
+          <p className="mb-3 text-ink-soft">{t('mistakesNote')}</p>
           <div className="grid gap-2">
             {qs.slice(0, 50).map((q) => (
               <Card key={q.id}>
                 <p className="line-clamp-2 font-medium">{q.stem}</p>
-                <p className="mt-1 text-sm text-ink-soft">{SPEC_CODES[q.spec]} · ошибок: {s.mistakes[q.id]?.count}</p>
+                <p className="mt-1 text-sm text-ink-soft">{SPEC_CODES[q.spec]} · {t('mistakesCount', { n: s.mistakes[q.id]?.count ?? 0 })}</p>
               </Card>
             ))}
           </div>
@@ -151,8 +151,8 @@ export function Diagnostic() {
   if (phase === 'intro') {
     return (
       <Screen title={t('diagnostic')} back="home">
-        <Card><p>{t('diagnosticIntro')}</p><p className="mt-2 text-sm text-ink-soft">Вопросов сейчас: {qs.length}. Разделы: {DIAGNOSTIC_PLAN.map(([c]) => SPEC_CODES[c]).join(', ')}.</p></Card>
-        <p className="mt-3 text-sm text-ink-soft">Эссе в диагностику не входит: потренироваться можно в «Эссе-студии».</p>
+        <Card><p>{t('diagnosticIntro')}</p><p className="mt-2 text-sm text-ink-soft">{t('diagCounts', { n: qs.length, list: DIAGNOSTIC_PLAN.map(([c]) => SPEC_CODES[c]).join(', ') })}</p></Card>
+        <p className="mt-3 text-sm text-ink-soft">{t('diagNoEssay')}</p>
         <div className="action-bar"><Button full onClick={() => setPhase('run')} disabled={!qs.length}>{t('start')}</Button></div>
       </Screen>
     );

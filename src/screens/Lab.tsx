@@ -8,10 +8,10 @@ import { COMMA_ITEMS, METERS, METER_INFO, METER_ITEMS, NN_ITEMS, STRESS_WORDS, t
 import { StressText } from './Knowledge';
 
 const TOOLS = [
-  { id: 'stress', icon: AudioLines, title: 'Ударение', hint: 'Нажмите на ударную гласную' },
-  { id: 'nn', icon: Type, title: 'Н или НН', hint: 'Прилагательные и причастия' },
-  { id: 'commas', icon: PenTool, title: 'Запятые', hint: 'Отметьте места, где нужна запятая' },
-  { id: 'meter', icon: Music, title: 'Стихотворный размер', hint: 'Ямб, хорей, дактиль, амфибрахий, анапест' },
+  { id: 'stress', icon: AudioLines, title: t('labStress'), hint: t('labStressHint') },
+  { id: 'nn', icon: Type, title: t('labNn'), hint: t('labNnHint') },
+  { id: 'commas', icon: PenTool, title: t('labCommas'), hint: t('labCommasHint') },
+  { id: 'meter', icon: Music, title: t('labMeter'), hint: t('labMeterHint') },
 ];
 
 const VOWELS = 'аеёиоуыэюя';
@@ -35,8 +35,8 @@ function useDeck<T>(items: T[]) {
 function Header({ pos, total, score, onRestart }: { pos: number; total: number; score: { ok: number; all: number }; onRestart: () => void }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2 text-sm text-ink-soft">
-      <span>{pos} / {total} · верно {score.ok} из {score.all}</span>
-      <button type="button" onClick={onRestart} className="inline-flex min-h-[2.5rem] items-center gap-1 rounded-lg px-2 hover:bg-brand-soft" aria-label="Начать заново"><RotateCcw size={16} />Заново</button>
+      <span>{t('labScore', { pos, total, ok: score.ok, all: score.all })}</span>
+      <button type="button" onClick={onRestart} className="inline-flex min-h-[2.5rem] items-center gap-1 rounded-lg px-2 hover:bg-brand-soft" aria-label={t('labRestartLabel')}><RotateCcw size={16} />{t('labRestart')}</button>
     </div>
   );
 }
@@ -44,7 +44,7 @@ function Header({ pos, total, score, onRestart }: { pos: number; total: number; 
 function Verdict({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   return (
     <Card className="mt-3" tone={ok ? 'emerald' : 'danger'}>
-      <p className="flex items-center gap-1.5 font-semibold" role="status">{ok ? <Check size={18} /> : <X size={18} />}{ok ? 'Верно' : 'Неверно'}</p>
+      <p className="flex items-center gap-1.5 font-semibold" role="status">{ok ? <Check size={18} /> : <X size={18} />}{ok ? t('labRight') : t('labWrong')}</p>
       <div className="mt-1 text-sm leading-relaxed">{children}</div>
     </Card>
   );
@@ -61,10 +61,10 @@ function StressTool() {
     <>
       <Header pos={d.pos} total={d.total} score={d.score} onRestart={() => { d.restart(); setPick(null); }} />
       <Card>
-        <p className="text-sm text-ink-soft">Куда падает ударение?</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-1" role="group" aria-label={`Слово ${word.toLowerCase()}`}>
+        <p className="text-sm text-ink-soft">{t('labStressQ')}</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-1" role="group" aria-label={t('labWord', { w: word.toLowerCase() })}>
           {letters.map((ch, i) => VOWELS.includes(ch) ? (
-            <button key={i} type="button" onClick={() => choose(i)} aria-label={`Ударение на «${ch}», ${i + 1}-я буква`}
+            <button key={i} type="button" onClick={() => choose(i)} aria-label={t('labStressOn', { ch, n: i + 1 })}
               className={`min-h-[3.2rem] min-w-[2.6rem] rounded-xl border text-2xl font-semibold transition ${pick == null ? 'border-line hover:bg-brand-soft' : i === target ? 'border-emerald bg-emerald-soft' : i === pick ? 'border-danger bg-danger-soft' : 'border-line opacity-60'}`}>{ch}</button>
           ) : <span key={i} className="grid min-h-[3.2rem] place-items-center px-0.5 text-2xl">{ch}</span>)}
         </div>
@@ -72,7 +72,7 @@ function StressTool() {
       {pick != null && (
         <>
           <Verdict ok={pick === target}><p className="text-lg"><StressText text={word} /></p>{d.item.note && <p className="mt-1"><StressText text={d.item.note} /></p>}</Verdict>
-          <Button full className="mt-3" onClick={() => { setPick(null); d.next(); }}>Дальше</Button>
+          <Button full className="mt-3" onClick={() => { setPick(null); d.next(); }}>{t('next')}</Button>
         </>
       )}
     </>
@@ -97,7 +97,7 @@ function NnTool() {
       {pick && (
         <>
           <Verdict ok={pick === d.item.answer}>{d.item.rule}</Verdict>
-          <Button full className="mt-3" onClick={() => { setPick(null); d.next(); }}>Дальше</Button>
+          <Button full className="mt-3" onClick={() => { setPick(null); d.next(); }}>{t('next')}</Button>
         </>
       )}
     </>
@@ -115,7 +115,7 @@ function CommaTool() {
     <>
       <Header pos={d.pos} total={d.total} score={d.score} onRestart={() => { d.restart(); setMarks([]); setDone(false); }} />
       <Card>
-        <p className="text-sm text-ink-soft">Нажмите на номера мест, где нужна запятая. Если запятые не нужны — сразу проверьте.</p>
+        <p className="text-sm text-ink-soft">{t('labCommasHelp')}</p>
         <p className="mt-4 text-xl leading-loose">
           {parts.map((p, i) => {
             if (i % 2 === 0) return <span key={i}>{p}</span>;
@@ -124,7 +124,7 @@ function CommaTool() {
             const need = d.item.commas.includes(n);
             const cls = !done ? (on ? 'border-brand bg-brand text-white dark:text-surface-2' : 'border-line') : need ? 'border-emerald bg-emerald-soft' : on ? 'border-danger bg-danger-soft' : 'border-line opacity-60';
             return (
-              <button key={i} type="button" onClick={() => toggle(n)} aria-pressed={on} aria-label={`Место ${n}`}
+              <button key={i} type="button" onClick={() => toggle(n)} aria-pressed={on} aria-label={t('labPlace', { n })}
                 className={`mx-0.5 inline-grid h-9 min-w-[2.2rem] place-items-center rounded-lg border align-middle text-base font-semibold ${cls}`}>
                 {done ? (need ? ',' : '—') : on ? ',' : n}
               </button>
@@ -133,14 +133,14 @@ function CommaTool() {
         </p>
       </Card>
       {!done ? (
-        <Button full className="mt-3" onClick={() => { setDone(true); d.record(marks.length === d.item.commas.length && marks.every((m) => d.item.commas.includes(m))); }}>Проверить</Button>
+        <Button full className="mt-3" onClick={() => { setDone(true); d.record(marks.length === d.item.commas.length && marks.every((m) => d.item.commas.includes(m))); }}>{t('check')}</Button>
       ) : (
         <>
           <Verdict ok={ok}>
-            <p>Запятые нужны: {d.item.commas.length ? d.item.commas.join(', ') : 'нигде'}.</p>
+            <p>{t('labCommasNeeded', { list: d.item.commas.length ? d.item.commas.join(', ') : t('labNowhere') })}</p>
             <p className="mt-1">{d.item.rule}</p>
           </Verdict>
-          <Button full className="mt-3" onClick={() => { setMarks([]); setDone(false); d.next(); }}>Дальше</Button>
+          <Button full className="mt-3" onClick={() => { setMarks([]); setDone(false); d.next(); }}>{t('next')}</Button>
         </>
       )}
     </>
@@ -158,7 +158,7 @@ function MeterTool() {
         <p className="font-serif-ru text-xl leading-relaxed">{d.item.line}</p>
         <p className="mt-1 text-sm text-ink-soft">{d.item.author}</p>
         {pick && (
-          <p className="mt-3 text-lg" aria-label="Слоги с ударениями">
+          <p className="mt-3 text-lg" aria-label={t('labSyllables')}>
             {d.item.syl.split(' ').map((w, wi) => (
               <span key={wi} className="mr-2 inline-block">
                 {w.split('-').map((sy, si) => { k += 1; const st = d.item.stressed.includes(k); return <span key={si} className={st ? 'font-bold text-brand underline decoration-2 underline-offset-4' : ''}>{si ? '-' : ''}{sy}<sup className="ml-px text-[10px] text-ink-soft">{k}</sup></span>; })}
@@ -176,10 +176,10 @@ function MeterTool() {
       {pick && (
         <>
           <Verdict ok={pick === d.item.meter}>
-            <p><b>{d.item.meter}</b> — {METER_INFO[d.item.meter]}. Ударные слоги: {d.item.stressed.join(', ')}.</p>
-            <p className="mt-1">Сильное место стопы иногда остаётся без ударения (пиррихий) — размер от этого не меняется.</p>
+            <p><b>{d.item.meter}</b> — {METER_INFO[d.item.meter]}. {t('labStressed', { list: d.item.stressed.join(', ') })}</p>
+            <p className="mt-1">{t('labPyrrhic')}</p>
           </Verdict>
-          <Button full className="mt-3" onClick={() => { setPick(null); d.next(); }}>Дальше</Button>
+          <Button full className="mt-3" onClick={() => { setPick(null); d.next(); }}>{t('next')}</Button>
         </>
       )}
     </>
@@ -205,7 +205,7 @@ export default function Lab({ tool }: { tool?: string }) {
             </Card>
           ))}
         </div>
-        <p className="mt-4 text-xs text-ink-soft"><Badge tone="neutral">auto_checked</Badge> Примеры проверены по правилам Лопатина и словарям; экспертная проверка преподавателем ещё не проводилась.</p>
+        <p className="mt-4 text-xs text-ink-soft"><Badge tone="neutral">auto_checked</Badge> {t('labChecked')}</p>
       </Screen>
     );
   }

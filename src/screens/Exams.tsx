@@ -5,7 +5,7 @@ import { BAND_POINTS, ESSAY_REQUIREMENTS, ESSAY_RUBRIC, ESSAY_SPECIAL, FORMAT_LA
 import type { MockExam, SpecCode } from '../content/types';
 import { buildReport, countWords, examTasks, formatClock, grade, isAnswered, remainingMs, type Response } from '../core/engine';
 import { getState, recordAnswer, setState, useStore, type ExamAttempt } from '../core/store';
-import { t, plural } from '../i18n';
+import { t } from '../i18n';
 import { Badge, Bar, Button, Card, Collapse, Empty, Screen, SectionTitle, navigate, toast } from '../ui/kit';
 import { Feedback, QuestionView, ReadingPanel } from '../ui/question';
 import { RubricSelf } from './EssayParts';
@@ -17,7 +17,7 @@ export function ExamsHome() {
     <Screen title={t('examsTitle')}>
       <Card onClick={() => navigate('examinfo')}>
         <div className="flex items-start gap-3"><Info className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-          <div><p className="font-semibold">{t('examStructure')}</p><p className="text-sm text-ink-soft">45 заданий · 180 минут · эссе 200–250 слов · уровни A+ … C</p></div></div>
+          <div><p className="font-semibold">{t('examStructure')}</p><p className="text-sm text-ink-soft">{t('examStructHint')}</p></div></div>
       </Card>
       {active && (
         <Card className="mt-3" tone="gold" onClick={() => navigate('exam/run')}>
@@ -26,7 +26,7 @@ export function ExamsHome() {
         </Card>
       )}
       <SectionTitle>{t('mockList')}</SectionTitle>
-      {MOCKS.length === 0 ? <Empty>Пробные варианты готовятся.</Empty> : (
+      {MOCKS.length === 0 ? <Empty>{t('mocksSoon')}</Empty> : (
         <div className="grid gap-2">
           {MOCKS.map((m) => {
             const tries = s.attempts.filter((a) => a.mockId === m.id && a.report);
@@ -34,7 +34,7 @@ export function ExamsHome() {
             return (
               <Card key={m.id}>
                 <div className="flex items-start justify-between gap-3">
-                  <div><p className="font-semibold">{m.title}</p><p className="text-sm text-ink-soft">{tries.length ? `Попыток: ${tries.length} · лучший результат ${best}%` : 'Ещё не решали'}</p></div>
+                  <div><p className="font-semibold">{m.title}</p><p className="text-sm text-ink-soft">{tries.length ? t('mockTries', { n: tries.length, b: best }) : t('mockNotTried')}</p></div>
                   <Button disabled={!!active} onClick={() => startExam(m)}>{t('mockStart')}</Button>
                 </div>
               </Card>
@@ -50,7 +50,7 @@ export function ExamsHome() {
             {[...s.attempts].filter((a) => a.report).reverse().map((a) => (
               <Card key={a.id} onClick={() => navigate(`exam/report/${a.id}`)}>
                 <div className="flex justify-between gap-2"><span>{MOCKS.find((m) => m.id === a.mockId)?.title}</span><b>{a.report!.percent}%</b></div>
-                <p className="text-sm text-ink-soft">{new Date(a.startedAt).toLocaleString('ru-RU')}{a.timedOut ? ' · время вышло' : ''}</p>
+                <p className="text-sm text-ink-soft">{new Date(a.startedAt).toLocaleString('ru-RU')}{a.timedOut ? ' · ' + t('profTimedOut') : ''}</p>
               </Card>
             ))}
           </div>
@@ -102,7 +102,7 @@ export function ExamRunner() {
     if (a && remainingMs(a.endAt, now) === 0) submitExam(true);
   }, [a, now]);
 
-  if (!a || !m) return <Screen title={t('examsTitle')} back="exams"><Empty>Нет активного варианта.</Empty></Screen>;
+  if (!a || !m) return <Screen title={t('examsTitle')} back="exams"><Empty>{t('noActiveMock')}</Empty></Screen>;
   const essayIndex = tasks.length;
   const cur = Math.min(a.current, essayIndex);
   const task = tasks[cur];
@@ -131,7 +131,7 @@ export function ExamRunner() {
     <div className="mx-auto w-full max-w-5xl px-4 pb-28">
       <header className="sticky top-0 z-20 -mx-4 border-b border-line bg-surface-2/95 px-4 pt-safe backdrop-blur">
         <div className="flex min-h-[3.5rem] items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-lg font-semibold ${left < 10 * 60_000 ? 'bg-danger-soft text-danger' : 'bg-surface'}`} role="timer" aria-label="Осталось времени"><Clock size={18} aria-hidden="true" />{formatClock(left)}</span>
+          <span className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono text-lg font-semibold ${left < 10 * 60_000 ? 'bg-danger-soft text-danger' : 'bg-surface'}`} role="timer" aria-label={t('timeLeft')}><Clock size={18} aria-hidden="true" />{formatClock(left)}</span>
           <span className="flex-1 truncate text-sm text-ink-soft">{t('of', { a: label, b: 45 })}</span>
           <Button variant="secondary" className="!min-h-[2.75rem] !px-3" onClick={() => setGrid(!grid)} icon={<Grid3x3 size={18} />} label={t('examNav')} />
           <Button className="!min-h-[2.75rem] !px-3" onClick={submit} label={t('examSubmit')} icon={<ListChecks size={18} />}><span className="hidden sm:inline">{t('examSubmit')}</span></Button>
@@ -147,7 +147,7 @@ export function ExamRunner() {
               const fl = a.flags.includes(x.q.id);
               const lbl = x.numbers.length > 1 ? `${x.numbers[0]}–${x.numbers[2]}` : String(x.numbers[0]);
               return (
-                <button key={x.q.id} type="button" onClick={() => go(i)} aria-label={`Задание ${lbl}${ans ? ', ' + t('answered') : ''}${fl ? ', ' + t('flagged') : ''}`}
+                <button key={x.q.id} type="button" onClick={() => go(i)} aria-label={`${t('taskN', { n: lbl })}${ans ? ', ' + t('answered') : ''}${fl ? ', ' + t('flagged') : ''}`}
                   className={`relative h-11 rounded-lg border-2 text-sm font-semibold ${x.numbers.length > 1 ? 'col-span-2' : ''} ${i === cur ? 'border-brand' : 'border-transparent'} ${ans ? 'bg-emerald-soft' : 'bg-surface'}`}>
                   {lbl}{fl && <Flag size={11} className="absolute right-1 top-1 fill-gold text-gold" aria-hidden="true" />}
                 </button>
@@ -165,7 +165,7 @@ export function ExamRunner() {
           <div className={reading ? 'grid gap-4 lg:grid-cols-2' : ''}>
             {reading && (
               <div className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
-                <button type="button" className="mb-2 text-sm font-semibold text-brand lg:hidden" onClick={() => setShowText(!showText)} aria-expanded={showText}>{t('readText')}: {showText ? 'скрыть' : 'показать'}</button>
+                <button type="button" className="mb-2 text-sm font-semibold text-brand lg:hidden" onClick={() => setShowText(!showText)} aria-expanded={showText}>{t('readText')}: {showText ? t('hide') : t('show')}</button>
                 <div className={showText ? '' : 'hidden lg:block'}><ReadingPanel r={reading} /></div>
               </div>
             )}
@@ -196,16 +196,16 @@ function EssayTask({ m, value, onChange }: { m: MockExam; value: string; onChang
   return (
     <Card>
       <Badge>№ 45 · О-2</Badge>
-      <h2 className="mt-2 text-lg font-semibold">Напишите эссе «{m.essay.title}»</h2>
+      <h2 className="mt-2 text-lg font-semibold">{t('writeEssay', { title: m.essay.title })}</h2>
       <p className="mt-2 leading-relaxed">{m.essay.intro}</p>
-      <p className="mt-2">Что думаете Вы по этому поводу? Выразите свою точку зрения, обратив внимание на следующие вопросы:</p>
+      <p className="mt-2">{t('promptLead')}</p>
       <ul className="mt-1 list-disc space-y-1 pl-5">{m.essay.questions.map((q, i) => <li key={i}>{q}</li>)}</ul>
-            <p className="mt-1 text-sm">Приведите обоснованные ответы.</p>
+            <p className="mt-1 text-sm">{t('promptTail')}</p>
       <Collapse title={t('essayRequirements')}><ul className="list-disc space-y-1 pl-5 text-sm">{ESSAY_REQUIREMENTS.map((r, i) => <li key={i}>{r}</li>)}</ul></Collapse>
       <textarea lang="ru" spellCheck={false} value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('essayDraft')}
-        className="essay mt-3 min-h-[22rem] w-full rounded-xl border-2 border-line bg-surface p-3 focus:border-brand" placeholder="Введение…" />
-      <p className={`mt-1 text-sm ${words >= 200 && words <= 250 ? 'text-emerald' : 'text-ink-soft'}`}>{t('essayWords', { n: words })} · требуется 200–250</p>
-      <p className="mt-1 text-xs text-ink-soft">Проверка орфографии браузера отключена, как и на бумажном экзамене.</p>
+        className="essay mt-3 min-h-[22rem] w-full rounded-xl border-2 border-line bg-surface p-3 focus:border-brand" placeholder={t('essayPh')} />
+      <p className={`mt-1 text-sm ${words >= 200 && words <= 250 ? 'text-emerald' : 'text-ink-soft'}`}>{t('essayWords', { n: words })} · {t('essayRequired')}</p>
+      <p className="mt-1 text-xs text-ink-soft">{t('spellcheckOff')}</p>
     </Card>
   );
 }
@@ -225,21 +225,21 @@ export function ExamReportScreen({ id }: { id: string }) {
       <Card className="text-center">
         <p className="text-sm text-ink-soft">{m.title}</p>
         <p className="mt-1 text-4xl font-bold">{r.percent}%</p>
-        <p>{r.correct} из {r.total} {plural(r.total, ['балла', 'баллов', 'баллов'])} внутренней шкалы · {t('unanswered').toLowerCase()}: {r.unanswered}</p>
+        <p>{t('internalScore', { c: r.correct, n: r.total })} · {t('unanswered').toLowerCase()}: {r.unanswered}</p>
         <p className="mt-3 text-left text-xs text-ink-soft">{t('examPercentNote')}</p>
       </Card>
 
-      <SectionTitle>По разделам</SectionTitle>
+      <SectionTitle>{t('bySection')}</SectionTitle>
       <div className="grid gap-2">
         {Object.entries(r.bySection).map(([k, v]) => (
           <div key={k}><div className="mb-1 flex justify-between text-sm"><span>{k}</span><span>{v.correct}/{v.total}</span></div><Bar value={(v.correct / v.total) * 100} tone="emerald" label={k} /></div>
         ))}
       </div>
-      <SectionTitle>По видам заданий</SectionTitle>
+      <SectionTitle>{t('byFormat')}</SectionTitle>
       <div className="grid grid-cols-3 gap-2">
         {Object.entries(r.byFormat).map(([k, v]) => <Card key={k} className="text-center"><p className="text-sm text-ink-soft">{k}</p><p className="text-xl font-bold">{Math.round((v.correct / v.total) * 100)}%</p></Card>)}
       </div>
-      <SectionTitle>По темам спецификации</SectionTitle>
+      <SectionTitle>{t('bySpec')}</SectionTitle>
       <div className="grid gap-1.5 text-sm">
         {Object.entries(r.bySpec).sort().map(([k, v]) => (
           <button key={k} type="button" onClick={() => navigate(`train/spec/${k}`)} className="flex min-h-[2.75rem] items-center justify-between rounded-xl border border-line bg-surface px-3 text-left">
@@ -249,18 +249,18 @@ export function ExamReportScreen({ id }: { id: string }) {
       </div>
       <SectionTitle>{t('timeSpent')}</SectionTitle>
       <Card>
-        <p>Всего на задания 1–44: {formatClock(spent)}{a.finishedAt ? ` · вся работа: ${formatClock(a.finishedAt - a.startedAt)}` : ''}</p>
-        <p className="mt-1 text-sm text-ink-soft">Дольше всего: {slow.filter((x) => x.ms > 0).map((x) => `№ ${x.x.numbers[0]} (${formatClock(x.ms)})`).join(', ') || '—'}</p>
+        <p>{t('timeSpent', { t: formatClock(spent) })}{a.finishedAt ? ' · ' + t('timeTotal', { t: formatClock(a.finishedAt - a.startedAt) }) : ''}</p>
+        <p className="mt-1 text-sm text-ink-soft">{t('slowest')}: {slow.filter((x) => x.ms > 0).map((x) => `№ ${x.x.numbers[0]} (${formatClock(x.ms)})`).join(', ') || '—'}</p>
       </Card>
       <SectionTitle>{t('examEssay')}</SectionTitle>
       <Card>
         <p className="text-sm text-ink-soft">{t('examEssayNote')}</p>
         <p className="mt-2">{t('essayWords', { n: countWords(a.essay) })}</p>
-        {a.essay.trim() && <Collapse title="Ваш текст"><p className="whitespace-pre-wrap font-serif-ru">{a.essay}</p></Collapse>}
+        {a.essay.trim() && <Collapse title={t('yourText')}><p className="whitespace-pre-wrap font-serif-ru">{a.essay}</p></Collapse>}
         <div className="mt-3"><RubricSelf value={a.essaySelf} onChange={setSelf} /></div>
       </Card>
-      <SectionTitle>Разбор заданий</SectionTitle>
-      <Button variant="secondary" full onClick={() => setShowAll(!showAll)}>{showAll ? 'Свернуть' : 'Показать все задания с объяснениями'}</Button>
+      <SectionTitle>{t('taskReview')}</SectionTitle>
+      <Button variant="secondary" full onClick={() => setShowAll(!showAll)}>{showAll ? t('collapse') : t('showAllTasks')}</Button>
       {showAll && (
         <div className="mt-3 grid gap-3">
           {tasks.map((x) => (

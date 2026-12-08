@@ -9,7 +9,7 @@ import { t } from '../i18n';
 import { Badge, Button, Card, Chip, Empty, Screen, SectionTitle, navigate } from '../ui/kit';
 import { search } from '../ui/logic';
 
-const KIND_LABEL = { lesson: 'урок', term: 'термин', card: 'карточка', author: 'автор', work: 'произведение' };
+const KIND_LABEL = { lesson: t('kindLesson'), term: t('kindTerm'), card: t('kindCard'), author: t('kindAuthor'), work: t('kindWork') };
 
 export function KnowledgeHome() {
   const [q, setQ] = useState('');
@@ -20,7 +20,7 @@ export function KnowledgeHome() {
         <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
         <input type="search" lang="ru" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('searchPlaceholder')} aria-label={t('search')} className="min-h-[3rem] w-full rounded-xl border-2 border-line bg-surface pl-10 pr-3 focus:border-brand" />
       </label>
-      <p className="mt-1.5 text-xs text-ink-soft">Поиск не различает «е» и «ё» и регистр букв.</p>
+      <p className="mt-1.5 text-xs text-ink-soft">{t('searchNote')}</p>
       <div className="mt-3 grid gap-2">
         {q.trim().length >= 2 && hits.length === 0 && <Empty>{t('nothingFound')}</Empty>}
         {hits.map((h, i) => (
@@ -32,10 +32,10 @@ export function KnowledgeHome() {
       </div>
       {q.trim().length < 2 && (
         <div className="grid gap-2">
-          <Card onClick={() => navigate('cards')}><p className="font-semibold">{t('flashcards')}</p><p className="text-sm text-ink-soft">{FLASHCARDS.length} карточек</p></Card>
-          <Card onClick={() => navigate('library')}><p className="font-semibold">{t('libraryTitle')}</p><p className="text-sm text-ink-soft">{t('authors')} и {t('works').toLowerCase()}</p></Card>
-          <Card onClick={() => navigate('examinfo')}><p className="font-semibold">{t('examInfo')}</p><p className="text-sm text-ink-soft">Структура, критерии эссе, уровни</p></Card>
-          <Card onClick={() => navigate('sources')}><p className="font-semibold">{t('sources')}</p><p className="text-sm text-ink-soft">Официальные документы и справочники</p></Card>
+          <Card onClick={() => navigate('cards')}><p className="font-semibold">{t('flashcards')}</p><p className="text-sm text-ink-soft">{t('cardsCount', { n: FLASHCARDS.length })}</p></Card>
+          <Card onClick={() => navigate('library')}><p className="font-semibold">{t('libraryTitle')}</p><p className="text-sm text-ink-soft">{t('authorsAndWorks')}</p></Card>
+          <Card onClick={() => navigate('examinfo')}><p className="font-semibold">{t('examInfo')}</p><p className="text-sm text-ink-soft">{t('examInfoHint')}</p></Card>
+          <Card onClick={() => navigate('sources')}><p className="font-semibold">{t('sources')}</p><p className="text-sm text-ink-soft">{t('sourcesHint')}</p></Card>
         </div>
       )}
     </Screen>
@@ -43,10 +43,10 @@ export function KnowledgeHome() {
 }
 
 const DECKS: { id: Flashcard['deck'] | 'all' | 'fav'; label: string }[] = [
-  { id: 'all', label: 'Все' }, { id: 'fav', label: 'Избранные' }, { id: 'stress', label: 'Ударение' }, { id: 'spelling', label: 'Орфография' },
-  { id: 'grammar', label: 'Грамматика' }, { id: 'paronyms', label: 'Паронимы' }, { id: 'phrases', label: 'Фразеологизмы' }, { id: 'vocab', label: 'Лексика' },
-  { id: 'authors', label: 'Авторы' }, { id: 'works', label: 'Произведения' }, { id: 'characters', label: 'Персонажи' }, { id: 'terms', label: 'Термины' },
-  { id: 'meters', label: 'Стихосложение' }, { id: 'movements', label: 'Направления' }, { id: 'essay', label: 'Эссе' },
+  { id: 'all', label: t('deck_all') }, { id: 'fav', label: t('deck_fav') }, { id: 'stress', label: t('deck_stress') }, { id: 'spelling', label: t('deck_spelling') },
+  { id: 'grammar', label: t('deck_grammar') }, { id: 'paronyms', label: t('deck_paronyms') }, { id: 'phrases', label: t('deck_phrases') }, { id: 'vocab', label: t('deck_vocab') },
+  { id: 'authors', label: t('deck_authors') }, { id: 'works', label: t('deck_works') }, { id: 'characters', label: t('deck_characters') }, { id: 'terms', label: t('deck_terms') },
+  { id: 'meters', label: t('deck_meters') }, { id: 'movements', label: t('deck_movements') }, { id: 'essay', label: t('deck_essay') },
 ];
 
 /**
@@ -87,21 +87,21 @@ export function FlashcardsScreen({ deck: initial }: { deck?: string }) {
       <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 no-scrollbar">
         {DECKS.filter((x) => x.id === 'all' || x.id === 'fav' || FLASHCARDS.some((c) => c.deck === x.id)).map((x) => <Chip key={x.id} active={deck === x.id} onClick={() => { setDeck(x.id); setFlip(false); }}>{x.label}</Chip>)}
       </div>
-      <p className="mb-3 text-sm text-ink-soft">Выучено: {known} из {FLASHCARDS.length} · сегодня в очереди: {queue.length}</p>
+      <p className="mb-3 text-sm text-ink-soft">{t('cardsProgress', { k: known, n: FLASHCARDS.length, q: queue.length })}</p>
       {!card ? <Empty>{t('nothingDue')}</Empty> : (
         <>
-          <button type="button" onClick={() => setFlip(!flip)} aria-label="Перевернуть карточку" className="block min-h-[16rem] w-full rounded-3xl border-2 border-line bg-surface p-6 text-center shadow-sm transition active:scale-[.99]">
+          <button type="button" onClick={() => setFlip(!flip)} aria-label={t('flipCard')} className="block min-h-[16rem] w-full rounded-3xl border-2 border-line bg-surface p-6 text-center shadow-sm transition active:scale-[.99]">
             <Badge tone="neutral">{DECKS.find((x) => x.id === card.deck)?.label}</Badge>
             <p className="mt-6 text-2xl font-semibold">{card.deck === 'stress' ? (flip ? <StressText text={card.front} /> : card.front.toLowerCase()) : card.front}</p>
-            {flip ? <p className="mt-5 whitespace-pre-line text-lg leading-relaxed">{card.deck === 'stress' ? <StressText text={card.back} /> : card.back}</p> : <p className="mt-6 text-sm text-ink-soft">Нажмите, чтобы увидеть ответ</p>}
+            {flip ? <p className="mt-5 whitespace-pre-line text-lg leading-relaxed">{card.deck === 'stress' ? <StressText text={card.back} /> : card.back}</p> : <p className="mt-6 text-sm text-ink-soft">{t('tapToReveal')}</p>}
           </button>
           <div className="mt-3 flex justify-center">
             <button type="button" onClick={() => toggleFavorite(card.id)} aria-pressed={s.favorites.includes(card.id)} className="inline-flex min-h-[2.75rem] items-center gap-1.5 text-sm text-ink-soft"><Star size={16} className={s.favorites.includes(card.id) ? 'fill-gold text-gold' : ''} aria-hidden="true" />{s.favorites.includes(card.id) ? t('unfavorite') : t('favorite')}</button>
           </div>
           {flip && (
             <div className="action-bar grid grid-cols-2 gap-2">
-              <Button variant="secondary" icon={<RotateCcw size={18} />} onClick={() => answer(false)}>Не знаю</Button>
-              <Button variant="emerald" onClick={() => answer(true)}>Знаю</Button>
+              <Button variant="secondary" icon={<RotateCcw size={18} />} onClick={() => answer(false)}>{t('dontKnow')}</Button>
+              <Button variant="emerald" onClick={() => answer(true)}>{t('know')}</Button>
             </div>
           )}
         </>
@@ -110,25 +110,25 @@ export function FlashcardsScreen({ deck: initial }: { deck?: string }) {
   );
 }
 
-const LEVEL = { listed: 'в каталоге', accessed: 'открыт', reviewed: 'нужные разделы прочитаны', full: 'прочитан полностью', inaccessible: 'недоступен' };
+const LEVEL = { listed: t('srcListed'), accessed: t('srcAccessed'), reviewed: t('srcReviewed'), full: t('srcFull'), inaccessible: t('srcInaccessible') };
 
 export function SourcesScreen() {
   return (
     <Screen title={t('sources')} back="know">
-      <p className="mb-3 text-sm text-ink-soft">Для каждого источника указано, что с ним было сделано при подготовке материалов.</p>
+      <p className="mb-3 text-sm text-ink-soft">{t('sourcesNote')}</p>
       {(['official', 'law', 'dictionary', 'academic', 'textbook', 'text'] as const).map((cat) => {
         const list = SOURCES.filter((x) => x.category === cat);
         if (!list.length) return null;
         return (
           <div key={cat}>
-            <SectionTitle>{{ official: 'Официальные документы', law: 'Законодательство', dictionary: 'Словари и справочники', academic: 'Академические ресурсы', textbook: 'Учебная литература', text: 'Тексты произведений' }[cat]}</SectionTitle>
+            <SectionTitle>{t(`srcCat_${cat}` as const)}</SectionTitle>
             <div className="grid gap-2">
               {list.map((x) => (
                 <Card key={x.id}>
                   <p className="font-medium">{x.title}</p>
                   <p className="mt-0.5 text-sm text-ink-soft">{x.org ? `${x.org} · ` : ''}{x.published ?? ''}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2"><Badge tone={x.level === 'full' || x.level === 'reviewed' ? 'emerald' : x.level === 'inaccessible' ? 'danger' : 'neutral'}>{LEVEL[x.level]}</Badge>
-                    {x.url && <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand underline">ссылка</a>}</div>
+                    {x.url && <a href={x.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand underline">{t('link')}</a>}</div>
                   {x.supports && <p className="mt-1.5 text-sm">{x.supports}</p>}
                 </Card>
               ))}

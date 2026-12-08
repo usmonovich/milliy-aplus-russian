@@ -28,7 +28,7 @@ export function AcademyHome() {
               <p className="mt-0.5 text-sm text-ink-soft">{a.description}</p>
               <div className="mt-3 flex items-center gap-3">
                 <Bar value={progressOf(ls.map((l) => l.id), (id) => lessonMastered(s, id))} tone="emerald" label={a.title} />
-                <span className="shrink-0 text-sm text-ink-soft">{ls.length} {plural(ls.length, ['урок', 'урока', 'уроков'])}</span>
+                <span className="shrink-0 text-sm text-ink-soft">{ls.length} {plural(ls.length, [t('lesson1'), t('lesson2'), t('lesson5')])}</span>
               </div>
             </Card>
           );
@@ -36,7 +36,7 @@ export function AcademyHome() {
       </div>
       <SectionTitle>{t('library')}</SectionTitle>
       <Card onClick={() => navigate('library')}>
-        <div className="flex items-center gap-3"><BookMarked className="text-brand" aria-hidden="true" /><div><p className="font-semibold">{t('libraryTitle')}</p><p className="text-sm text-ink-soft">{t('authors')}, {t('works').toLowerCase()}, тексты для чтения</p></div></div>
+        <div className="flex items-center gap-3"><BookMarked className="text-brand" aria-hidden="true" /><div><p className="font-semibold">{t('libraryTitle')}</p><p className="text-sm text-ink-soft">{t('authors')}, {t('works').toLowerCase()}, {t('readingTexts')}</p></div></div>
       </Card>
     </Screen>
   );
@@ -60,7 +60,7 @@ export function AcademyScreen({ id }: { id: string }) {
                   <p className="font-semibold">{m.title}</p>
                   <p className="text-sm text-ink-soft">{m.tasks}</p>
                 </div>
-                <Badge tone={ls.length ? 'brand' : 'neutral'}>{ls.length} {plural(ls.length, ['урок', 'урока', 'уроков'])}</Badge>
+                <Badge tone={ls.length ? 'brand' : 'neutral'}>{ls.length} {plural(ls.length, [t('lesson1'), t('lesson2'), t('lesson5')])}</Badge>
               </div>
               {ls.length > 0 && <div className="mt-3"><Bar value={progressOf(ls.map((l) => l.id), (x) => lessonMastered(s, x))} tone="emerald" label={m.title} /></div>}
             </Card>
@@ -77,7 +77,7 @@ export function ModuleScreen({ id }: { id: string }) {
   const ls = orderedLessons().filter((l) => l.module === id);
   return (
     <Screen title={m?.title ?? ''} back={m ? `academy/${m.academy}` : 'academy'}>
-      {ls.length === 0 ? <Empty>Уроки этого модуля готовятся. Пока можно тренироваться в разделе «Практика».</Empty> : (
+      {ls.length === 0 ? <Empty>{t('moduleEmpty')}</Empty> : (
         <ol className="grid gap-2">
           {ls.map((l, i) => {
             const best = s.lessons[l.id]?.best;
@@ -212,7 +212,7 @@ export function LessonScreen({ id }: { id: string }) {
     // remember that the lesson was opened (for "continue" and statistics)
     setState((s) => (s.lessons[id]?.opened ? s : { ...s, lessons: { ...s.lessons, [id]: { ...s.lessons[id], best: s.lessons[id]?.best ?? 0, opened: today() } } }));
   }, [id]);
-  if (!l) return <Screen title="" back="academy"><Empty>Урок не найден.</Empty></Screen>;
+  if (!l) return <Screen title="" back="academy"><Empty>{t('lessonNotFound')}</Empty></Screen>;
   const mod = MODULE_BY_ID[l.module];
   const list = orderedLessons();
   const next = list[list.findIndex((x) => x.id === id) + 1];
@@ -220,7 +220,7 @@ export function LessonScreen({ id }: { id: string }) {
     <Screen title={l.title} back={`module/${l.module}`}
       right={<button type="button" onClick={() => toggleFavorite(id)} aria-pressed={fav} aria-label={fav ? t('unfavorite') : t('favorite')} className="grid h-11 w-11 place-items-center rounded-full hover:bg-surface"><Star size={20} className={fav ? 'fill-gold text-gold' : ''} /></button>}>
       <div className="mb-3 flex flex-wrap gap-2 text-sm">
-        <Badge>{mod?.title}</Badge><Badge tone="neutral">{t('minutes', { n: l.minutes })}</Badge><Badge tone="neutral">Этап {l.stage === 'F' ? 'Основа' : l.stage}</Badge>
+        <Badge>{mod?.title}</Badge><Badge tone="neutral">{t('minutes', { n: l.minutes })}</Badge><Badge tone="neutral">{t('stageShort', { s: l.stage === 'F' ? t('profStageBase') : l.stage })}</Badge>
       </div>
       {mode === 'read' && (
         <>

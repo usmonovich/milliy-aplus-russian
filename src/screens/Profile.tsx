@@ -36,20 +36,20 @@ export function ProfileHome() {
         <div className="flex items-center gap-4">
           <Ring value={rd.value} label={t('readiness')} />
           <div className="min-w-0 text-sm">
-            <p className="text-base font-semibold">Цель: {s.profile.goal}</p>
-            <p className="text-ink-soft">Внутренний этап: {stage === 'F' ? 'Основа' : stage}</p>
+            <p className="text-base font-semibold">{t('profGoal', { g: s.profile.goal })}</p>
+            <p className="text-ink-soft">{t('profStage', { s: stage === 'F' ? t('profStageBase') : stage })}</p>
             <p className="text-ink-soft">{t('streakDays', { n: streak(s.activeDays, today()) })}</p>
-            <p className="text-ink-soft">Ответов: {answered} · уроков освоено: {mastered}/{LESSONS.length}</p>
+            <p className="text-ink-soft">{t('profCounts', { a: answered, m: mastered, n: LESSONS.length })}</p>
           </div>
         </div>
         <p className="mt-3 flex gap-1.5 text-xs text-ink-soft"><Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />{t('readinessNote')}</p>
       </Card>
       <div className="mt-4 grid gap-2">
-        <Row icon={BarChart3} label={t('stats')} to="stats" hint="Точность, активность, история экзаменов" />
-        <Row icon={Search} label={t('knowledge')} to="know" hint="Поиск по урокам, терминам, авторам" />
-        <Row icon={Library} label="Источники" to="sources" hint="Официальные документы и словари" />
-        <Row icon={SettingsIcon} label={t('settings')} to="settings" hint="Тема, размер текста, резервная копия" />
-        <Row icon={ShieldCheck} label={t('about')} to="about" hint="Что умеет приложение и чего не умеет" />
+        <Row icon={BarChart3} label={t('stats')} to="stats" hint={t('profHintStats')} />
+        <Row icon={Search} label={t('knowledge')} to="know" hint={t('profHintKnow')} />
+        <Row icon={Library} label={t('sourcesTitle')} to="sources" hint={t('profHintSources')} />
+        <Row icon={SettingsIcon} label={t('settings')} to="settings" hint={t('profHintSettings')} />
+        <Row icon={ShieldCheck} label={t('about')} to="about" hint={t('profHintAbout')} />
       </div>
     </Screen>
   );
@@ -98,18 +98,18 @@ export function SettingsScreen() {
         <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--brand))]" checked={st.reduceMotion} onChange={(e) => set({ reduceMotion: e.target.checked })} />
       </label>
 
-      <SectionTitle>Подготовка</SectionTitle>
+      <SectionTitle>{t('profPrep')}</SectionTitle>
       <Card>
-        <label className="block text-sm font-medium" htmlFor="exam-date">Дата экзамена</label>
+        <label className="block text-sm font-medium" htmlFor="exam-date">{t('profExamDate')}</label>
         <input id="exam-date" type="date" className="mt-1 w-full rounded-xl border border-line bg-bg px-3 py-2" value={profile.examDate ?? ''}
           onChange={(e) => setState((s) => ({ ...s, profile: { ...s.profile, examDate: e.target.value || undefined } }))} />
-        <p className="mt-3 text-sm font-medium">Минут в день</p>
+        <p className="mt-3 text-sm font-medium">{t('profMinutes')}</p>
         <div className="mt-1 flex flex-wrap gap-2">
           {[20, 30, 45, 60, 90].map((m) => (
             <Chip key={m} active={profile.minutes === m} onClick={() => setState((s) => ({ ...s, profile: { ...s.profile, minutes: m } }))}>{m}</Chip>
           ))}
         </div>
-        <p className="mt-3 text-sm font-medium">Цель</p>
+        <p className="mt-3 text-sm font-medium">{t('profGoalLabel')}</p>
         <div className="mt-1 flex flex-wrap gap-2">
           {(['A+', 'A', 'B+', 'B', 'C+', 'C'] as const).map((g) => (
             <Chip key={g} active={profile.goal === g} onClick={() => setState((s) => ({ ...s, profile: { ...s.profile, goal: g } }))}>{g}</Chip>
@@ -120,7 +120,7 @@ export function SettingsScreen() {
       <SectionTitle>{t('data')}</SectionTitle>
       <Card>
         <p className="flex items-center gap-2 text-sm text-ink-soft"><Database size={16} aria-hidden="true" />{lastBackup ? t('lastBackup', { d: lastBackup }) : t('noBackup')}</p>
-        <p className="mt-1 text-sm text-ink-soft">Прогресс хранится только на этом устройстве (IndexedDB). На сервер ничего не отправляется.</p>
+        <p className="mt-1 text-sm text-ink-soft">{t('profLocalOnly')}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <Button icon={<Download size={18} />} onClick={download}>{t('exportData')}</Button>
           <Button variant="secondary" icon={<Upload size={18} />} onClick={() => file.current?.click()}>{t('importData')}</Button>
@@ -128,7 +128,7 @@ export function SettingsScreen() {
         <input ref={file} type="file" accept="application/json,.json" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} aria-label={t('importData')} />
       </Card>
       <div className="mt-3">
-        <Button variant="ghost" icon={<Trash2 size={18} />} onClick={() => { if (confirm(t('resetConfirm'))) { resetAll(); toast('Прогресс сброшен'); } }}>{t('resetData')}</Button>
+        <Button variant="ghost" icon={<Trash2 size={18} />} onClick={() => { if (confirm(t('resetConfirm'))) { resetAll(); toast(t('profResetDone')); } }}>{t('resetData')}</Button>
       </div>
     </Screen>
   );
@@ -163,30 +163,30 @@ export function StatsScreen() {
             );
           })}
         </div>
-        <p className="mt-3 text-xs text-ink-soft">Это доля верных ответов в приложении, а не балл сертификата: итог экзамена рассчитывается по модели Раша.</p>
+        <p className="mt-3 text-xs text-ink-soft">{t('profRaschNote')}</p>
       </Card>
 
       <SectionTitle>{t('activity')}</SectionTitle>
       <Card>
-        <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto" role="img" aria-label={`Активных дней за 12 недель: ${days.filter((x) => active.has(x)).length}`}>
+        <div className="grid grid-flow-col grid-rows-7 gap-1 overflow-x-auto" role="img" aria-label={t('profActive12', { n: days.filter((x) => active.has(x)).length })}>
           {days.map((x) => {
             const n = perDay[x] ?? 0;
             const cls = n >= 30 ? 'bg-brand' : n >= 10 ? 'bg-brand/70' : n > 0 || active.has(x) ? 'bg-brand/35' : 'bg-line';
             return <span key={x} title={`${x}: ${n}`} className={`h-3.5 w-3.5 rounded-[4px] ${cls}`} />;
           })}
         </div>
-        <p className="mt-2 text-sm text-ink-soft">{t('streakDays', { n: streak(s.activeDays, d) })} · всего активных дней: {s.activeDays.length}</p>
+        <p className="mt-2 text-sm text-ink-soft">{t('streakDays', { n: streak(s.activeDays, d) })} · {t('profActiveTotal', { n: s.activeDays.length })}</p>
       </Card>
 
-      <SectionTitle>Пробные экзамены</SectionTitle>
-      {finished.length === 0 ? <Empty>Пока нет завершённых пробных экзаменов.</Empty> : (
+      <SectionTitle>{t('profMocks')}</SectionTitle>
+      {finished.length === 0 ? <Empty>{t('profNoMocks')}</Empty> : (
         <div className="grid gap-2">
           {finished.map((a) => (
             <Card key={a.id} onClick={() => navigate(`exam/report/${a.id}`)}>
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-medium">{MOCKS.find((m) => m.id === a.mockId)?.title ?? a.mockId}</p>
-                  <p className="text-sm text-ink-soft">{new Date(a.finishedAt ?? a.startedAt).toLocaleString('ru-RU')}{a.timedOut ? ' · время вышло' : ''}</p>
+                  <p className="text-sm text-ink-soft">{new Date(a.finishedAt ?? a.startedAt).toLocaleString('ru-RU')}{a.timedOut ? ' · ' + t('profTimedOut') : ''}</p>
                 </div>
                 <span className="shrink-0 font-semibold">{a.report!.correct}/{a.report!.total}</span>
               </div>
@@ -194,7 +194,7 @@ export function StatsScreen() {
           ))}
         </div>
       )}
-      <p className="mt-2 text-xs text-ink-soft">Задание 45 (эссе) в автоматический подсчёт не входит: его оценивают эксперты по 12 критериям ({SPEC.essay.maxRaw} баллов).</p>
+      <p className="mt-2 text-xs text-ink-soft">{t('profEssayNote', { n: SPEC.essay.maxRaw })}</p>
     </Screen>
   );
 }
@@ -204,22 +204,22 @@ export function AboutScreen() {
     <Screen title={t('about')} back="profile">
       <Card className="mt-2">
         <p className="flex items-center gap-2 font-semibold"><BookOpenCheck size={18} aria-hidden="true" />Milliy A+ Russian · v{__APP_VERSION__}</p>
-        <p className="mt-2 text-sm leading-relaxed">Бесплатная офлайн-академия для подготовки к национальному сертификационному экзамену Республики Узбекистан по предмету «Русский язык и литература». Приложение не является официальным ресурсом и не связано с Агентством по оценке знаний.</p>
+        <p className="mt-2 text-sm leading-relaxed">{t('aboutIntro')}</p>
       </Card>
       <SectionTitle>{t('limitations')}</SectionTitle>
       <Card>
         <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed">
-          <li>Задания написаны авторами приложения по официальной спецификации и образцу заданий; это не настоящие экзаменационные задания.</li>
-          <li>Материалы проверены автоматически (структура, ответы, дубликаты) и сверены со справочниками, но экспертная проверка преподавателями ещё не проводилась.</li>
-          <li>Процент верных ответов нельзя перевести в уровень сертификата: итоговый балл рассчитывается по модели Раша, которая зависит от всех участников экзамена.</li>
-          <li>Эссе не оценивается искусственным интеллектом. Приложение даёт только объективные проверки (объём, абзацы, повторы) и помогает оценить работу самостоятельно по официальным критериям.</li>
-          <li>Тренажёры лаборатории работают на заранее подготовленных примерах, а не анализируют любой текст.</li>
-          <li>Данные хранятся только на этом устройстве. Сохраняйте резервную копию в настройках.</li>
-          <li>Актуальные правила экзамена всегда проверяйте на официальных ресурсах (uzbmb.uz, my.gov.uz).</li>
+          <li>{t('aboutLimit1')}</li>
+          <li>{t('aboutLimit2')}</li>
+          <li>{t('aboutLimit3')}</li>
+          <li>{t('aboutLimit4')}</li>
+          <li>{t('aboutLimit5')}</li>
+          <li>{t('aboutLimit6')}</li>
+          <li>{t('aboutLimit7')}</li>
         </ul>
       </Card>
       <div className="mt-4 grid gap-2">
-        <Row icon={Library} label="Источники и правовой статус" to="sources" />
+        <Row icon={Library} label={t('profSourcesRights')} to="sources" />
         <Row icon={Info} label={t('examInfo')} to="examinfo" />
       </div>
     </Screen>

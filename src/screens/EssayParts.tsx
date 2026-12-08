@@ -8,12 +8,12 @@ export function RubricSelf({ value, onChange }: { value?: number[]; onChange: (v
   return (
     <div>
       <p className="font-semibold">{t('essayRubric')}</p>
-      <p className="text-sm text-ink-soft">Выберите для каждого критерия описание, которое точнее всего подходит к вашей работе. Это самооценка, а не официальная оценка.</p>
+      <p className="text-sm text-ink-soft">{t('selfAssessNote')}</p>
       <ol className="mt-3 grid gap-3">
         {ESSAY_RUBRIC.map((c, i) => (
           <li key={c.n} className="rounded-xl border border-line p-3">
             <p className="text-sm font-semibold">{c.n}. {c.group}</p>
-            <div className="mt-2 grid gap-1.5" role="radiogroup" aria-label={`Критерий ${c.n}`}>
+            <div className="mt-2 grid gap-1.5" role="radiogroup" aria-label={t('criterionN', { n: c.n })}>
               {c.bands.map((b, j) => (
                 <button key={j} type="button" role="radio" aria-checked={v[i] === BAND_POINTS[j]}
                   onClick={() => { const next = [...v]; next[i] = BAND_POINTS[j]; onChange(next); }}

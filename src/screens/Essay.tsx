@@ -33,7 +33,7 @@ function EssayHome() {
   };
   return (
     <Screen title={t('essayStudio')} back="practice">
-      <Card tone="gold" className="text-sm">Задание 45 — эссе в публицистическом стиле, 200–250 слов, оценивается экспертами по 12 критериям (максимум 24 балла по рубрике). Приложение проверяет только форму (объём, абзацы, предложения, повторы); содержание и грамотность оцените сами по официальным критериям.</Card>
+      <Card tone="gold" className="text-sm">{t('essayIntro')}</Card>
       <div className="my-3 flex gap-2 overflow-x-auto no-scrollbar">
         <Chip active={tab === 'prompts'} onClick={() => setTab('prompts')}>{t('essayPrompts')}</Chip>
         <Chip active={tab === 'mine'} onClick={() => setTab('mine')}>{t('essayArchive')} ({essays.length})</Chip>
@@ -49,7 +49,7 @@ function EssayHome() {
             </Card>
           ))}
         </div>
-      ) : <Empty>Темы готовятся.</Empty>)}
+      ) : <Empty>{t('promptsSoon')}</Empty>)}
       {tab === 'mine' && (essays.length ? (
         <div className="grid gap-2">
           {[...essays].reverse().map((e) => (
@@ -59,20 +59,20 @@ function EssayHome() {
             </Card>
           ))}
         </div>
-      ) : <Empty>Пока нет черновиков.</Empty>)}
+      ) : <Empty>{t('noDrafts')}</Empty>)}
       {tab === 'models' && (MODEL_ESSAYS.length ? (
         <div className="grid gap-2">
           {MODEL_ESSAYS.map((m) => (
             <Card key={m.id} onClick={() => navigate(`essay/model/${m.id}`)}>
               <div className="flex items-center justify-between gap-2">
                 <p className="font-medium">«{promptOf(m.promptId)?.title}»</p>
-                <Badge tone={m.quality === 'strong' ? 'emerald' : m.quality === 'average' ? 'gold' : 'danger'}>{m.quality === 'strong' ? 'сильное' : m.quality === 'average' ? 'среднее' : 'слабое'}</Badge>
+                <Badge tone={m.quality === 'strong' ? 'emerald' : m.quality === 'average' ? 'gold' : 'danger'}>{t(`quality_${m.quality}` as const)}</Badge>
               </div>
-              <p className="text-sm text-ink-soft">Разбор по 12 критериям: {m.annotations.reduce((s, a) => s + a.score, 0)} из 24 (оценка приложения)</p>
+              <p className="text-sm text-ink-soft">{t('modelScore', { n: m.annotations.reduce((s, a) => s + a.score, 0) })}</p>
             </Card>
           ))}
         </div>
-      ) : <Empty>Образцы готовятся.</Empty>)}
+      ) : <Empty>{t('modelsSoon')}</Empty>)}
     </Screen>
   );
 }
@@ -114,23 +114,23 @@ function Editor({ draftId }: { draftId: string }) {
         <div>
           <Card>
             <p className="leading-relaxed">{p.intro}</p>
-            <p className="mt-2 text-sm">Что думаете Вы по этому поводу? Выразите свою точку зрения, обратив внимание на следующие вопросы:</p>
+            <p className="mt-2 text-sm">{t('promptLead')}</p>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">{p.questions.map((q, i) => <li key={i}>{q}</li>)}</ul>
-            <p className="mt-1 text-sm">Приведите обоснованные ответы.</p>
+            <p className="mt-1 text-sm">{t('promptTail')}</p>
           </Card>
           <label className="mt-3 block">
             <span className="text-sm font-semibold">{t('essayPlan')}</span>
             <textarea lang="ru" value={draft.plan} onChange={(e) => upd({ plan: e.target.value })} className="mt-1 min-h-[6rem] w-full rounded-xl border-2 border-line bg-surface p-3 text-sm focus:border-brand"
-              placeholder={'Введение: …\nПервая точка зрения: … пример: …\nВторая точка зрения: … пример: …\nМоя позиция: …'} />
+              placeholder={t('outlinePlaceholder')} />
           </label>
           <label className="mt-3 block">
             <span className="text-sm font-semibold">{t('essayDraft')}</span>
             <textarea lang="ru" spellCheck={false} value={draft.text} onChange={(e) => upd({ text: e.target.value })}
-              className="essay mt-1 min-h-[24rem] w-full rounded-xl border-2 border-line bg-surface p-3 font-serif-ru text-[1.05rem] focus:border-brand" placeholder="Каждый абзац начинайте с новой строки." />
+              className="essay mt-1 min-h-[24rem] w-full rounded-xl border-2 border-line bg-surface p-3 font-serif-ru text-[1.05rem] focus:border-brand" placeholder={t('draftPlaceholder')} />
           </label>
           <div className="mt-1 flex flex-wrap gap-x-4 text-sm text-ink-soft" aria-live="polite">
             <span className={stats.words >= 200 && stats.words <= 250 ? 'font-semibold text-emerald' : ''}>{t('essayWords', { n: stats.words })}</span>
-            <span>{t('essayChars', { n: stats.chars })}</span><span>{t('essayParas', { n: stats.paragraphs })}</span><span>Автосохранение</span>
+            <span>{t('essayChars', { n: stats.chars })}</span><span>{t('essayParas', { n: stats.paragraphs })}</span><span>{t('autosave')}</span>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant="secondary" icon={<Timer size={18} />} onClick={() => upd({ timerStart: draft.timerStart ? undefined : Date.now() })}>{draft.timerStart ? formatClock(elapsed) : t('essayTimer')}</Button>
@@ -139,11 +139,11 @@ function Editor({ draftId }: { draftId: string }) {
           </div>
           {showHistory && (
             <div className="mt-3 grid gap-2">
-              {draft.history.length === 0 && <Empty>Версии сохраняются каждые 2 минуты работы.</Empty>}
+              {draft.history.length === 0 && <Empty>{t('historyNote')}</Empty>}
               {[...draft.history].reverse().map((h) => (
                 <Card key={h.at}>
                   <div className="flex items-center justify-between gap-2"><span className="text-sm">{new Date(h.at).toLocaleString('ru-RU')} · {t('essayWords', { n: essayStats(h.text).words })}</span>
-                    <Button variant="ghost" onClick={() => { if (confirm('Восстановить эту версию? Текущий текст сохранится в истории.')) upd({ text: h.text, history: [...draft.history, { at: Date.now(), text: draft.text }] }); }}>Восстановить</Button></div>
+                    <Button variant="ghost" onClick={() => { if (confirm(t('restoreConfirm'))) upd({ text: h.text, history: [...draft.history, { at: Date.now(), text: draft.text }] }); }}>{t('restore')}</Button></div>
                 </Card>
               ))}
             </div>
@@ -154,7 +154,7 @@ function Editor({ draftId }: { draftId: string }) {
             <p className="font-semibold">{t('essayChecklist')}</p>
             <ul className="mt-2 grid gap-1.5 text-sm">
               {essayChecklist(stats).map((c) => (
-                <li key={c.id} className="flex gap-2">{c.ok ? <CheckCircle2 size={18} className="shrink-0 text-emerald" aria-label="выполнено" /> : <XCircle size={18} className="shrink-0 text-danger" aria-label="не выполнено" />}<span>{c.text}</span></li>
+                <li key={c.id} className="flex gap-2">{c.ok ? <CheckCircle2 size={18} className="shrink-0 text-emerald" aria-label={t('checkOk')} /> : <XCircle size={18} className="shrink-0 text-danger" aria-label={t('checkNo')} />}<span>{c.text}</span></li>
               ))}
             </ul>
             {stats.repeated.length > 0 && <p className="mt-3 text-sm"><b>{t('essayRepeats')}:</b> {stats.repeated.map((r) => `${r.word} (${r.count})`).join(', ')}</p>}
@@ -162,7 +162,7 @@ function Editor({ draftId }: { draftId: string }) {
           </Card>
           <Collapse title={t('essayRequirements')}><ul className="list-disc space-y-1 pl-5 text-sm">{ESSAY_REQUIREMENTS.map((r, i) => <li key={i}>{r}</li>)}</ul></Collapse>
           <Card><RubricSelf value={draft.self} onChange={(v) => upd({ self: v })} /></Card>
-          <Button variant="danger" onClick={() => { if (confirm('Удалить черновик?')) { setState((s) => ({ ...s, essays: s.essays.filter((e) => e.id !== draftId) }), true); navigate('essay'); } }}>{t('delete')}</Button>
+          <Button variant="danger" onClick={() => { if (confirm(t('deleteDraftConfirm'))) { setState((s) => ({ ...s, essays: s.essays.filter((e) => e.id !== draftId) }), true); navigate('essay'); } }}>{t('delete')}</Button>
         </aside>
       </div>
     </Screen>
@@ -176,11 +176,11 @@ function ModelView({ id }: { id: string }) {
   const total = m.annotations.reduce((s, a) => s + a.score, 0);
   return (
     <Screen title={`«${p.title}»`} back="essay">
-      <Badge tone={m.quality === 'strong' ? 'emerald' : m.quality === 'average' ? 'gold' : 'danger'}>{m.quality === 'strong' ? 'Сильное эссе' : m.quality === 'average' ? 'Среднее эссе' : 'Слабое эссе'}</Badge>
+      <Badge tone={m.quality === 'strong' ? 'emerald' : m.quality === 'average' ? 'gold' : 'danger'}>{t(`qualityEssay_${m.quality}` as const)}</Badge>
       <Card className="mt-3 font-serif-ru text-[1.05rem] leading-relaxed">{m.paragraphs.map((x, i) => <p key={i} className="mb-3 indent-6 last:mb-0">{x}</p>)}</Card>
       <p className="mt-2 text-sm text-ink-soft">{t('essayWords', { n: essayStats(m.paragraphs.join('\n')).words })}</p>
-      <SectionTitle>Разбор по критериям · {total} из 24</SectionTitle>
-      <p className="mb-2 text-xs text-ink-soft">Учебный разбор приложения по официальной рубрике. Это не официальная оценка эксперта.</p>
+      <SectionTitle>{t('criteriaTotal', { n: total })}</SectionTitle>
+      <p className="mb-2 text-xs text-ink-soft">{t('modelDisclaimer')}</p>
       <div className="grid gap-2">
         {m.annotations.slice().sort((a, b) => a.criterion - b.criterion).map((a) => {
           const c = ESSAY_RUBRIC[a.criterion - 1];
@@ -193,7 +193,7 @@ function ModelView({ id }: { id: string }) {
           );
         })}
       </div>
-      <SectionTitle>Как улучшить</SectionTitle>
+      <SectionTitle>{t('howToImprove')}</SectionTitle>
       <ul className="list-disc space-y-1.5 pl-5">{m.improve.map((x, i) => <li key={i}>{x}</li>)}</ul>
     </Screen>
   );
