@@ -131,7 +131,7 @@ function LessonBody({ l }: { l: Lesson }) {
           <h3 className="mb-2 text-lg font-semibold">{sec.heading}</h3>
           {sec.paragraphs.map((p, j) => <Para key={j}>{p}</Para>)}
           {sec.table && (
-            <div className="mb-3 overflow-x-auto rounded-xl border border-line">
+            <div tabIndex={0} role="region" aria-label={sec.heading} className="mb-3 overflow-x-auto rounded-xl border border-line">
               <table className="w-full min-w-[28rem] border-collapse text-sm">
                 <thead className="bg-brand-soft"><tr>{sec.table.head.map((h, k) => <th key={k} scope="col" className="px-3 py-2 text-left font-semibold">{h}</th>)}</tr></thead>
                 <tbody>{sec.table.rows.map((row, k) => <tr key={k} className="border-t border-line bg-surface">{row.map((c, m) => <td key={m} className="px-3 py-2 align-top">{c}</td>)}</tr>)}</tbody>

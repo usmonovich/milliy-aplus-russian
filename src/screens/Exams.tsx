@@ -6,6 +6,7 @@ import type { MockExam, SpecCode } from '../content/types';
 import { buildReport, countWords, examTasks, formatClock, grade, isAnswered, remainingMs, type Response } from '../core/engine';
 import { getState, recordAnswer, setState, useStore, type ExamAttempt } from '../core/store';
 import { t } from '../i18n';
+import { EXAM_INFO } from '../content/examinfo';
 import { Badge, Bar, Button, Card, Collapse, Empty, Screen, SectionTitle, navigate, toast } from '../ui/kit';
 import { Feedback, QuestionView, ReadingPanel } from '../ui/question';
 import { RubricSelf } from './EssayParts';
@@ -278,17 +279,17 @@ export function ExamReportScreen({ id }: { id: string }) {
 export function ExamInfo() {
   return (
     <Screen title={t('examInfo')} back="exams">
-      <Card tone="gold" className="text-sm">Сведения взяты из официальных документов Агентства по оценке знаний и квалификаций (спецификация 2025 г., подтверждённая в перечне 30.11.2026; образцы заданий от 17.11.2026; критерии эссе от 24.10.2025) и Положения, утверждённого постановлением КМ № 646 (ред. от 30.07.2026). Перед экзаменом сверяйтесь с сайтом Агентства.</Card>
-      <SectionTitle>Формат</SectionTitle>
+      <Card tone="gold" className="text-sm">{EXAM_INFO.sourceNote}</Card>
+      <SectionTitle>{t('examFormat')}</SectionTitle>
       <Card>
-        <p>{SPEC.totalTasks} заданий, {SPEC.durationMin} минут.</p>
+        <p>{t('examFormatLine', { n: SPEC.totalTasks, m: SPEC.durationMin })}</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-          {(Object.keys(FORMAT_LABEL) as (keyof typeof FORMAT_LABEL)[]).map((k) => <li key={k}><b>{k}</b> — {FORMAT_LABEL[k]}{k === 'О-1' ? ' (задания 40–44 — из двух пунктов: a и b)' : ''}</li>)}
+          {(Object.keys(FORMAT_LABEL) as (keyof typeof FORMAT_LABEL)[]).map((k) => <li key={k}><b>{k}</b> — {FORMAT_LABEL[k]}{k === 'О-1' ? ' ' + EXAM_INFO.o1Note : ''}</li>)}
         </ul>
       </Card>
-      <div className="mt-3 overflow-x-auto rounded-xl border border-line">
+      <div tabIndex={0} role="region" aria-label={t('tableSections')} className="mt-3 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[22rem] text-sm">
-          <thead className="bg-brand-soft"><tr><th scope="col" className="px-3 py-2 text-left">Раздел</th><th scope="col" className="px-3 py-2">Кол-во</th><th scope="col" className="px-3 py-2">№</th></tr></thead>
+          <thead className="bg-brand-soft"><tr><th scope="col" className="px-3 py-2 text-left">{t('colSection')}</th><th scope="col" className="px-3 py-2">{t('colCount')}</th><th scope="col" className="px-3 py-2">{t('colNumbers')}</th></tr></thead>
           <tbody>
             {SECTION_TOTALS.map((sec) => {
               const ns = POSITIONS.filter((p) => p.section === sec.section).map((p) => p.n);
@@ -300,30 +301,25 @@ export function ExamInfo() {
       <SectionTitle>{t('levels')}</SectionTitle>
       <Card>
         <ul className="grid grid-cols-2 gap-2 text-sm">{SPEC.levels.map((l) => <li key={l.level}><b>{l.level}</b> — {l.label}</li>)}</ul>
-        <p className="mt-3 text-sm text-ink-soft">Баллы рассчитываются по модели Раша: после экзамена трудность каждого задания определяется по ответам всех участников, а варианты разных смен приводятся к единой шкале. Поэтому процент верных ответов нельзя пересчитать в официальный балл. Для уровня A+ не требуется ответить верно на все вопросы (официальное разъяснение Агентства, 04.12.2026).</p>
+        <p className="mt-3 text-sm text-ink-soft">{EXAM_INFO.raschNote}</p>
       </Card>
-      <SectionTitle>Эссе (задание 45)</SectionTitle>
+      <SectionTitle>{t('essayTask45')}</SectionTitle>
       <Card>
         <ul className="list-disc space-y-1 pl-5 text-sm">{ESSAY_REQUIREMENTS.map((r, i) => <li key={i}>{r}</li>)}</ul>
-        <p className="mt-3 text-sm"><b>2 балла без проверки</b>, если: {ESSAY_SPECIAL.two.join(' ')}</p>
-        <p className="mt-1 text-sm"><b>0 баллов</b>, если: {ESSAY_SPECIAL.zero.join(' ')}</p>
+        <p className="mt-3 text-sm"><b>{t('essayTwoAuto')}</b>, {t('ifWord')}: {ESSAY_SPECIAL.two.join(' ')}</p>
+        <p className="mt-1 text-sm"><b>{t('essayZero')}</b>, {t('ifWord')}: {ESSAY_SPECIAL.zero.join(' ')}</p>
       </Card>
-      <div className="mt-3"><Collapse title={`Критерии оценивания эссе (12 × 0–2 = ${SPEC.essay.maxRaw})`}>
+      <div className="mt-3"><Collapse title={t('rubricTitle', { n: SPEC.essay.maxRaw })}>
         <ol className="space-y-3 text-sm">
           {ESSAY_RUBRIC.map((c) => (
             <li key={c.n}><p className="font-semibold">{c.n}. {c.group}</p><ul className="mt-1 space-y-0.5">{c.bands.map((b, i) => <li key={i}><b>{BAND_POINTS[i]}</b> — {b}</li>)}</ul></li>
           ))}
         </ol>
       </Collapse></div>
-      <SectionTitle>Сертификат и правила</SectionTitle>
+      <SectionTitle>{t('certRules')}</SectionTitle>
       <Card className="text-sm">
-        <ul className="list-disc space-y-1.5 pl-5">
-          <li>Сертификат выдаётся на 3 года в электронном виде; скачать его можно в личном кабинете на my.gov.uz.</li>
-          <li>Плата — 1,5 базовой расчётной величины (БРВ) на день подачи заявления; при регистрации через Единый портал интерактивных государственных услуг взимается 90 % установленной суммы (п. 18). Скидка 50 % — членам семей, включённых в категорию «камбағал оила» (малообеспеченная семья) Социального реестра, лицам с инвалидностью I и II групп и детям с инвалидностью; 75 % — членам семей категории «давлат таъминотидаги оила» (семья на государственном обеспечении). Педагоги, работающие по трудовому договору в образовательной организации, платят 50 % (п. 18¹).</li>
-          <li>Сертификаты уровней A+ и A дают максимальный балл по предмету на вступительных испытаниях в бакалавриат; уровни B+ … C — пропорциональный балл.</li>
-          <li>Апелляцию можно подать через my.gov.uz в течение 5 рабочих дней после объявления результатов; повторная апелляция не допускается.</li>
-        </ul>
-        <p className="mt-2 text-xs text-ink-soft">Источник: Положение о порядке определения уровня знаний по общеобразовательным предметам и выдачи сертификатов (приложение к постановлению КМ № 646), пп. 2, 18, 18¹, 22–26, ред. от 30.07.2026; текст прочитан в узбекской редакции на lex.uz.</p>
+        <ul className="list-disc space-y-1.5 pl-5">{EXAM_INFO.certificateRules.map((x, i) => <li key={i}>{x}</li>)}</ul>
+        <p className="mt-2 text-xs text-ink-soft">{EXAM_INFO.certificateSource}</p>
       </Card>
     </Screen>
   );

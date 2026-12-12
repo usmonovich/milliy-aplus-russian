@@ -121,7 +121,7 @@ function WorkView({ id }: { id: string }) {
       {w.summary && <><SectionTitle>{t('libSummary')}</SectionTitle><p className="leading-relaxed">{w.summary}</p><p className="mt-1 text-xs text-ink-soft">{t('libSummaryNote')}</p></>}
       {w.characters?.length ? (
         <><SectionTitle>{t('libCharacters')}</SectionTitle>
-          <div className="overflow-x-auto rounded-xl border border-line"><table className="w-full text-sm"><tbody>{w.characters.map((c) => <tr key={c.name} className="border-b border-line bg-surface last:border-0"><th scope="row" className="px-3 py-2 text-left align-top font-semibold">{c.name}</th><td className="px-3 py-2">{c.role}</td></tr>)}</tbody></table></div></>
+          <div tabIndex={0} role="region" aria-label={t('libCharacters')} className="overflow-x-auto rounded-xl border border-line"><table className="w-full text-sm"><tbody>{w.characters.map((c) => <tr key={c.name} className="border-b border-line bg-surface last:border-0"><th scope="row" className="px-3 py-2 text-left align-top font-semibold">{c.name}</th><td className="px-3 py-2">{c.role}</td></tr>)}</tbody></table></div></>
       ) : null}
       {w.themes?.length ? <><SectionTitle>{t('libThemes')}</SectionTitle><ul className="list-disc space-y-1 pl-5">{w.themes.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
       {w.problems?.length ? <><SectionTitle>{t('libProblems')}</SectionTitle><ul className="list-disc space-y-1 pl-5">{w.problems.map((x) => <li key={x}>{x}</li>)}</ul></> : null}
